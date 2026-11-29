@@ -329,9 +329,9 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
   }
 
   /// Handles the breakpoint composite tool request.
-  Future<CallToolResult> _handleBreakpoint(CallToolRequest req) async {
+  Future<CallToolResult> _handleBreakpoint(CallToolRequest req) {
     final action = req.requireArg<String>('action');
-    return await (switch (action) {
+    return switch (action) {
       'add' => _handleAddBreakpoint(req),
       'remove' => _handleRemoveBreakpoint(req),
       _ => Future.value(
@@ -340,6 +340,6 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
             isError: true,
           ),
         ),
-    });
+    };
   }
 }

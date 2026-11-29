@@ -65,9 +65,9 @@ base mixin DiagnoseProjectSupport
   }
 
   /// Consolidated project diagnostics handler.
-  Future<CallToolResult> _handleDiagnoseProject(CallToolRequest req) async {
+  Future<CallToolResult> _handleDiagnoseProject(CallToolRequest req) {
     final action = req.requireArg<String>('action');
-    return await (switch (action) {
+    return switch (action) {
       'bundle_size' => _handleAnalyzeBundleSize(req),
       'deep_links' => _handleValidateDeepLinks(req),
       _ => Future.value(
@@ -76,7 +76,7 @@ base mixin DiagnoseProjectSupport
             isError: true,
           ),
         ),
-    });
+    };
   }
 
   /// Handles the analyze_bundle_size tool request.

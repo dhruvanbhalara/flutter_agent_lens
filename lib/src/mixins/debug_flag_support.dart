@@ -55,9 +55,9 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
   }
 
   /// Delegates debug flag actions to respective handlers.
-  Future<CallToolResult> _handleDebugFlag(CallToolRequest req) async {
+  Future<CallToolResult> _handleDebugFlag(CallToolRequest req) {
     final action = req.requireArg<String>('action');
-    return await (switch (action) {
+    return switch (action) {
       'toggle' => _handleToggleDebugFlag(req),
       'toggle_package_widgets' => _handleTogglePackageWidgets(req),
       'list_extensions' => _handleListExtensions(req),
@@ -68,7 +68,7 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
             isError: true,
           ),
         ),
-    });
+    };
   }
 
   Future<CallToolResult> _handleTogglePackageWidgets(
