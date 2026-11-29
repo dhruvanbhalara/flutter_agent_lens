@@ -21,6 +21,12 @@ void main() {
       expect(McpTool.memory.requiresConnection, isTrue);
       expect(McpTool.resolveUri.requiresConnection, isTrue);
     });
+
+    test('McpTool.isolate has expected name and requiresConnection true', () {
+      expect(McpTool.isolate.name, equals('isolate'));
+      expect(McpTool.isolate.requiresConnection, isTrue);
+      expect(McpTool.fromName('isolate'), equals(McpTool.isolate));
+    });
   });
 
   group('FlutterDebugFlag Enum Tests', () {

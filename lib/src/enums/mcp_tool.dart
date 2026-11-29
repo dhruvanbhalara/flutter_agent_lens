@@ -67,7 +67,10 @@ enum McpTool {
   setResponseFormat('set_response_format', requiresConnection: false),
 
   /// Resolve package or file URIs to absolute local file paths or package URIs.
-  resolveUri('resolve_uri');
+  resolveUri('resolve_uri'),
+
+  /// Manage application isolates (list, select, pause, resume, get_info).
+  isolate('isolate');
 
   const McpTool(this.name, {this.requiresConnection = true});
 
