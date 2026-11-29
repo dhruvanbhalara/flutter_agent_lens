@@ -60,8 +60,8 @@ base mixin UriResolutionSupport
   }
 
   /// Handles the resolve_uri tool execution.
-  Future<CallToolResult> handleResolveUri(CallToolRequest req) async {
-    return await safeToolCall(
+  Future<CallToolResult> handleResolveUri(CallToolRequest req) {
+    return safeToolCall(
       toolName: McpTool.resolveUri.name,
       action: () async {
         final service = vmService;

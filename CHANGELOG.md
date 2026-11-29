@@ -1,3 +1,13 @@
+## 1.8.3
+
+### Added
+- Added `get_framework_errors` action to `console_logs` tool with ring-buffered structured `Flutter.Error` capture (red-screen failures, error descriptions, originating libraries, and stack traces).
+- Added five performance and timeline tracing flags to `debug_flag` (`profilePlatformChannels`, `profileWidgetBuilds`, `profileUserWidgetBuilds`, `profileRenderObjectPaints`, `profileRenderObjectLayouts`).
+
+### Fixed
+- Normalized Windows backslash paths and drive letters (`C:\...`) to standard forward-slash file URIs in `resolve_uri`.
+- Enforced default 20 frame limit clamped to `[1, 200]` in `get_call_stack` to prevent token blowups during deep recursion.
+
 ## 1.8.2
 
 ### Added

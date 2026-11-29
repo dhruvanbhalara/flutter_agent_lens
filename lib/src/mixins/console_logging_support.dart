@@ -235,15 +235,19 @@ base mixin ConsoleLoggingSupport
   }
 
   /// Handles the console_logs composite tool request.
-  Future<CallToolResult> _handleConsoleLogs(CallToolRequest req) async {
+  Future<CallToolResult> _handleConsoleLogs(CallToolRequest req) {
     final action = req.arg<String>('action') ?? 'fetch';
     return switch (action) {
       'fetch' => _handleFetchConsoleLogs(req),
       'watch' => _handleWatchLogs(req),
       'get_framework_errors' => _handleGetFrameworkErrors(req),
-      _ => CallToolResult(
-          content: [TextContent(text: 'Unknown console_logs action: $action')],
-          isError: true,
+      _ => Future.value(
+          CallToolResult(
+            content: [
+              TextContent(text: 'Unknown console_logs action: $action')
+            ],
+            isError: true,
+          ),
         ),
     };
   }
