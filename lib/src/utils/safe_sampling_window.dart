@@ -80,8 +80,9 @@ Future<SamplingResult> safeSamplingWindow({
         onError: (_) => handlePrematureDisconnection(),
       );
 
-  return await completer.future.whenComplete(() {
+  final result = await completer.future.whenComplete(() {
     timer.cancel();
     unawaited(disconnectSub.cancel());
   });
+  return result;
 }

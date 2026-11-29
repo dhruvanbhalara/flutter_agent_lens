@@ -1346,12 +1346,12 @@ base mixin MemoryDebuggingSupport
   }
 
   /// Handles the memory composite tool request.
-  Future<CallToolResult> _handleMemory(CallToolRequest req) async {
+  Future<CallToolResult> _handleMemory(CallToolRequest req) {
     final action = req.requireArg<String>('action');
     if (action != 'list' && (vmService == null || isolateId == null)) {
-      return notConnected();
+      return Future.value(notConnected());
     }
-    return await (switch (action) {
+    return switch (action) {
       'get_snapshot' => _handleGetMemorySnapshot(req),
       'save' => _handleSaveSnapshot(req),
       'compare' => _handleCompareSnapshots(req),
@@ -1371,7 +1371,7 @@ base mixin MemoryDebuggingSupport
             isError: true,
           ),
         ),
-    });
+    };
   }
 }
 
