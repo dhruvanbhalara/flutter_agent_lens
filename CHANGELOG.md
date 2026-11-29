@@ -1,3 +1,10 @@
+## 1.10.0
+
+### Added
+- Added `isolate` MCP tool (`IsolateManagementSupport`) for multi-isolate management with actions `list`, `select`, `pause`, `resume`, and `get_info` (supporting optional `isolate_id`).
+- Added active isolate tracking and routing in `VmConnectionSupport` so debugging, evaluation, inspection, and profiling tools target the selected isolate seamlessly.
+- Documented multi-isolate workflows in `flutter-agent-lens-connection` skill and `README.md`.
+
 ## 1.9.0
 
 ### Added
