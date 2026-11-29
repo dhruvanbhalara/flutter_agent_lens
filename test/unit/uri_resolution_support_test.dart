@@ -332,5 +332,54 @@ void main() {
         contains('resolve_uri execution failed:'),
       );
     });
+
+    test(
+        'normalizes Windows backslash paths to forward slash file URIs in to_package',
+        () async {
+      fakeVm.urisToReturn = [
+        'package:my_app/main.dart',
+        'package:my_app/src/widget.dart',
+      ];
+
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: McpTool.resolveUri.name,
+          arguments: const {
+            'uris': [
+              r'C:\Users\dev\my_app\lib\main.dart',
+              r'lib\src\widget.dart',
+            ],
+            'direction': 'to_package',
+          },
+        ),
+      );
+
+      expect(result.isError, isNot(isTrue));
+      expect(fakeVm.lastMethodCalled, equals('lookupPackageUris'));
+      expect(
+        fakeVm.lastUris,
+        equals([
+          'file:///C:/Users/dev/my_app/lib/main.dart',
+          'lib/src/widget.dart',
+        ]),
+      );
+    });
+
+    test('handles whitespace and trims URIs', () async {
+      fakeVm.urisToReturn = ['package:my_app/main.dart'];
+
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: McpTool.resolveUri.name,
+          arguments: const {
+            'uris': ['  package:my_app/main.dart  '],
+            'direction': 'to_local',
+          },
+        ),
+      );
+
+      expect(result.isError, isNot(isTrue));
+      expect(fakeVm.lastUris, equals(['package:my_app/main.dart']));
+    });
   });
 }
