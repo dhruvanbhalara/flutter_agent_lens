@@ -29,7 +29,7 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
             ),
             'flag_name': StringSchema(
               description:
-                  'The name of the Flutter debug flag to change (required for toggle). Supported flags: debugPaintSizeEnabled, debugPaintBaselinesEnabled, repaintRainbow, invertOversizedImages, timeDilation.',
+                  'The name of the Flutter debug flag to change (required for toggle). Supported flags: debugPaintSizeEnabled, debugPaintBaselinesEnabled, repaintRainbow, invertOversizedImages, timeDilation, profilePlatformChannels, profileWidgetBuilds, profileUserWidgetBuilds, profileRenderObjectPaints, profileRenderObjectLayouts.',
             ),
             'value': StringSchema(
               description: 'The new value to set (required for toggle).',
