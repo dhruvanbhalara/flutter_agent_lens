@@ -377,7 +377,7 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
     };
     ws.add(jsonEncode(request));
 
-    return await completer.future.timeout(
+    final vmUri = await completer.future.timeout(
       const Duration(seconds: 5),
       onTimeout: () {
         unawaited(ws.close());
@@ -386,6 +386,7 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
         );
       },
     );
+    return vmUri;
   }
 
   /// Locates the library ID corresponding to the main application package to run expression evaluations.

@@ -138,9 +138,9 @@ base mixin ConnectionSupport
   }
 
   /// Consolidated connection handler.
-  Future<CallToolResult> _handleConnection(CallToolRequest req) async {
+  Future<CallToolResult> _handleConnection(CallToolRequest req) {
     final action = req.requireArg<String>('action');
-    return await (switch (action) {
+    return switch (action) {
       'connect' => _handleConnect(req),
       'connect_dtd' => _handleConnectDtd(req),
       'disconnect' => _handleDisconnect(req),
@@ -150,7 +150,7 @@ base mixin ConnectionSupport
             isError: true,
           ),
         ),
-    });
+    };
   }
 
   /// Handles the connect tool request.
