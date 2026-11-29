@@ -24,7 +24,8 @@ final class NetworkWatchManager {
       return base;
     });
 
-    return await Future.wait(futures);
+    final resolved = await Future.wait(futures);
+    return resolved;
   }
 
   Map<String, dynamic> _formatBaseRequest(Map<String, dynamic> reqMap) {

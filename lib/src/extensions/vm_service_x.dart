@@ -12,9 +12,9 @@ extension VmServiceX on VmService {
     String extensionSuffix, {
     required bool enabled,
     String? isolateId,
-  }) async {
+  }) {
     final fullExtensionName = 'ext.flutter.$extensionSuffix';
-    return await callServiceExtension(
+    return callServiceExtension(
       fullExtensionName,
       isolateId: isolateId,
       args: {'enabled': enabled ? 'true' : 'false'},

@@ -998,9 +998,9 @@ base mixin NetworkCaptureSupport
   }
 
   /// Handles the network composite tool request.
-  Future<CallToolResult> _handleNetwork(CallToolRequest req) async {
+  Future<CallToolResult> _handleNetwork(CallToolRequest req) {
     final action = req.requireArg<String>('action');
-    return await (switch (action) {
+    return switch (action) {
       'start' => _handleStartNetworkCapture(req),
       'stop' => _handleStopNetworkCapture(req),
       'get_profile' => _handleGetNetworkProfile(req),
@@ -1012,7 +1012,7 @@ base mixin NetworkCaptureSupport
             isError: true,
           ),
         ),
-    });
+    };
   }
 }
 

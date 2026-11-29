@@ -70,9 +70,9 @@ base mixin WidgetInspectionSupport
   }
 
   /// Delegates widget actions to respective handlers.
-  Future<CallToolResult> _handleWidget(CallToolRequest req) async {
+  Future<CallToolResult> _handleWidget(CallToolRequest req) {
     final action = req.requireArg<String>('action');
-    return await (switch (action) {
+    return switch (action) {
       'inspect' => _handleInspectLayoutConstraints(req),
       'toggle_selection' => _handleToggleWidgetSelection(req),
       'get_tree' => _handleGetWidgetTree(req),
@@ -82,7 +82,7 @@ base mixin WidgetInspectionSupport
             isError: true,
           ),
         ),
-    });
+    };
   }
 
   /// Clears active inspection cache.
@@ -116,11 +116,11 @@ base mixin WidgetInspectionSupport
   /// Handles the inspect_widget tool request.
   Future<CallToolResult> _handleInspectLayoutConstraints(
     CallToolRequest req,
-  ) async {
+  ) {
     final widgetId = req.requireArg<String>('widgetId');
     stderr.writeln('[mcp:inspect_layout] Inspecting widget: $widgetId');
 
-    return await _withInspectorGroup((objectGroup) async {
+    return _withInspectorGroup((objectGroup) async {
       final response = await vmService!.callServiceExtension(
         'ext.flutter.inspector.getDetailsSubtree',
         isolateId: isolateId,
@@ -219,14 +219,14 @@ base mixin WidgetInspectionSupport
   }
 
   /// Handles the get_widget_tree tool request.
-  Future<CallToolResult> _handleGetWidgetTree(CallToolRequest req) async {
+  Future<CallToolResult> _handleGetWidgetTree(CallToolRequest req) {
     final maxDepth = (req.intArg('maxDepth', defaultValue: 8) ?? 8).clamp(
       1,
       15,
     );
     final projectOnly = req.arg<bool>('projectOnly') ?? true;
 
-    return await _withInspectorGroup((objectGroup) async {
+    return _withInspectorGroup((objectGroup) async {
       dynamic rootNode;
       try {
         final response = await vmService!.callServiceExtension(

@@ -60,9 +60,9 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
   }
 
   /// Delegates screenshot actions to respective handlers.
-  Future<CallToolResult> _handleScreenshot(CallToolRequest req) async {
+  Future<CallToolResult> _handleScreenshot(CallToolRequest req) {
     final action = req.requireArg<String>('action');
-    return await (switch (action) {
+    return switch (action) {
       'take' => _handleTakeScreenshot(req),
       'capture_baseline' || 'compare' => _handleCompareLayoutScreenshots(req),
       _ => Future.value(
@@ -71,7 +71,7 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
             isError: true,
           ),
         ),
-    });
+    };
   }
 
   /// Handles the compare_layout_screenshots tool request.
@@ -440,11 +440,12 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
           stderr.writeln(
             '[mcp:screenshot] Skia capture blocked by Impeller. Retrying as device screenshot.',
           );
-          return await _captureDeviceScreenshot(
+          final fallback = await _captureDeviceScreenshot(
             targetPath: targetPath,
             screenshotType: 'device',
             deviceId: deviceId,
           );
+          return fallback;
         }
         throw ProcessException(
           executable,

@@ -560,9 +560,9 @@ base mixin RebuildTrackingSupport
   }
 
   /// Handles the rebuild_tracking composite tool request.
-  Future<CallToolResult> _handleRebuildTracking(CallToolRequest req) async {
+  Future<CallToolResult> _handleRebuildTracking(CallToolRequest req) {
     final action = req.requireArg<String>('action');
-    return await (switch (action) {
+    return switch (action) {
       'start' => _handleStartTrackingRebuilds(req),
       'stop' => _handleStopTrackingRebuilds(req),
       'get_counts' => _handleWidgetRebuildCounts(req),
@@ -574,6 +574,6 @@ base mixin RebuildTrackingSupport
             isError: true,
           ),
         ),
-    });
+    };
   }
 }
