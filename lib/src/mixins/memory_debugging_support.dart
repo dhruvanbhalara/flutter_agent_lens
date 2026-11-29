@@ -1351,7 +1351,7 @@ base mixin MemoryDebuggingSupport
     if (action != 'list' && (vmService == null || isolateId == null)) {
       return notConnected();
     }
-    return switch (action) {
+    return await (switch (action) {
       'get_snapshot' => _handleGetMemorySnapshot(req),
       'save' => _handleSaveSnapshot(req),
       'compare' => _handleCompareSnapshots(req),
@@ -1365,11 +1365,13 @@ base mixin MemoryDebuggingSupport
       'get_memory_timeline' => _handleGetMemoryTimeline(req),
       'watch_gc_pressure' => _handleWatchGcPressure(req),
       'explain_memory_breakdown' => _handleExplainMemoryBreakdown(req),
-      _ => CallToolResult(
-          content: [TextContent(text: 'Unknown memory action: $action')],
-          isError: true,
+      _ => Future.value(
+          CallToolResult(
+            content: [TextContent(text: 'Unknown memory action: $action')],
+            isError: true,
+          ),
         ),
-    };
+    });
   }
 }
 

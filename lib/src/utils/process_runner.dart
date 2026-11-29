@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Injectable abstraction for executing system commands, allowing for testing.
-// ignore: one_member_abstracts
 abstract interface class ProcessRunner {
   /// Runs the specified [executable] with [arguments] using [Process.run].
   Future<ProcessResult> run(

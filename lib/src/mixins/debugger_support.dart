@@ -331,13 +331,15 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
   /// Handles the breakpoint composite tool request.
   Future<CallToolResult> _handleBreakpoint(CallToolRequest req) async {
     final action = req.requireArg<String>('action');
-    return switch (action) {
+    return await (switch (action) {
       'add' => _handleAddBreakpoint(req),
       'remove' => _handleRemoveBreakpoint(req),
-      _ => CallToolResult(
-          content: [TextContent(text: 'Unknown breakpoint action: $action')],
-          isError: true,
+      _ => Future.value(
+          CallToolResult(
+            content: [TextContent(text: 'Unknown breakpoint action: $action')],
+            isError: true,
+          ),
         ),
-    };
+    });
   }
 }

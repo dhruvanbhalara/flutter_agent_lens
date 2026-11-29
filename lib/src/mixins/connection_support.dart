@@ -140,15 +140,17 @@ base mixin ConnectionSupport
   /// Consolidated connection handler.
   Future<CallToolResult> _handleConnection(CallToolRequest req) async {
     final action = req.requireArg<String>('action');
-    return switch (action) {
+    return await (switch (action) {
       'connect' => _handleConnect(req),
       'connect_dtd' => _handleConnectDtd(req),
       'disconnect' => _handleDisconnect(req),
-      _ => CallToolResult(
-          content: [TextContent(text: 'Unknown action: $action')],
-          isError: true,
+      _ => Future.value(
+          CallToolResult(
+            content: [TextContent(text: 'Unknown action: $action')],
+            isError: true,
+          ),
         ),
-    };
+    });
   }
 
   /// Handles the connect tool request.
