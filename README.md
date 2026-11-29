@@ -12,6 +12,7 @@ AI assistants (such as Claude or Copilot) can inspect, profile, and debug any Fl
 - Analyze CPU usage and execution hotspots.
 - Audit memory usage and find retaining paths that cause memory leaks.
 - Capture console, stdout, stderr, and logging streams.
+- Capture structured Flutter framework errors (`Flutter.Error`) with stack traces.
 - Read local build sizes to locate heavy packages and assets.
 - Validate App Links and Universal Links configurations.
 - Resolve `package:` URIs to local source files for precise navigation.
@@ -75,7 +76,7 @@ This server groups functions into action-based tools to keep the schema footprin
 | **Diagnostics** | `profiling` | `start`, `stop`, `get_cpu`, `diagnose_jank` | Track render times, find CPU hotspots, and diagnose UI lag. |
 | | `rebuild_tracking` | `start`, `stop`, `get_counts` | Track widget rebuild cycles and counts. |
 | **Logs & Network** | `network` | `start`, `stop`, `get_profile`, `watch`, `get_request_details` | Capture HTTP network calls, stream requests over duration window, inspect headers and bodies. |
-| | `console_logs` | `fetch`, `watch` | Read buffered console logs or stream live stdout/stderr/developer logs. |
+| | `console_logs` | `fetch`, `watch`, `get_framework_errors` | Read buffered console logs, stream live stdout/stderr/developer logs, or inspect structured Flutter framework (red-screen) errors. |
 | | `trigger_scroll_gesture` | *N/A* | Scroll the application viewport. |
 | **Widget Inspector** | `widget` | `inspect`, `toggle_selection`, `get_tree` | Find widget tree structure, get layout details, and toggle device inspector. |
 | | `get_navigation_stack` | *N/A* | Inspect active Flutter Router and Navigator route tree, current URL, and depth. |
@@ -99,8 +100,8 @@ To keep payloads light, these settings are supported:
   - `limit` in `profiling` (action: `get_cpu`): Sets max CPU hotspots returned (default: `15`).
   - `limit` in `diagnose_project` (action: `bundle_size`): Sets max components shown (default: `25`).
   - `limit` in `memory` (action: `audit_leak`, `get_referrers`, `stop_gc_stream`, `watch_gc_pressure`): Sets max instances, path depth, or returned GC events (default: `50`-`100`).
-  - `limit` in `console_logs` (action: `fetch`): Sets max buffered log entries returned (default: `50`, max: `500`).
-  - `limit` in `get_call_stack`: Sets max stack frames returned (default: `20`).
+  - `limit` in `console_logs` (action: `fetch`, `get_framework_errors`): Sets max buffered log entries or framework errors returned (default: `50`, max: `500`).
+  - `limit` in `get_call_stack`: Sets max stack frames returned (default: `20`, clamped: `[1, 200]`).
   - `duration_seconds` in `console_logs` (`watch`), `network` (`watch`), `memory` (`get_memory_timeline`, `watch_gc_pressure`): Sets sampling or monitoring duration in seconds (default: `5.0`, max: `30`).
   - `slow_threshold_ms` in `network` (action: `watch`): Threshold in ms to flag slow requests (default: `500`).
   - `filter` in `console_logs` (action: `watch`): Optional text filter substring for live logs.
