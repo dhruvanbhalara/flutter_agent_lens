@@ -42,6 +42,31 @@ void main() {
       expect(toolNames, contains(McpTool.debugFlag.name));
     });
 
+    test(
+      'registerConnectedTools registers isolate tool and unregisterConnectedTools unregisters it',
+      () async {
+        final registeredTools = await server.listTools(ListToolsRequest());
+        expect(
+          registeredTools.tools.map((t) => t.name),
+          contains(McpTool.isolate.name),
+        );
+
+        server.unregisterConnectedTools();
+        final unregisteredTools = await server.listTools(ListToolsRequest());
+        expect(
+          unregisteredTools.tools.map((t) => t.name),
+          isNot(contains(McpTool.isolate.name)),
+        );
+
+        server.registerConnectedTools();
+        final reregisteredTools = await server.listTools(ListToolsRequest());
+        expect(
+          reregisteredTools.tools.map((t) => t.name),
+          contains(McpTool.isolate.name),
+        );
+      },
+    );
+
     test('connect tool updates vmServiceUri and isolateId', () async {
       server.vmService = fakeVmService;
       server.isolateId = 'isolate_1';

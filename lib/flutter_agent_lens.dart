@@ -7,6 +7,7 @@ import 'package:flutter_agent_lens/src/mixins/console_logging_support.dart';
 import 'package:flutter_agent_lens/src/mixins/debug_flag_support.dart';
 import 'package:flutter_agent_lens/src/mixins/debugger_support.dart';
 import 'package:flutter_agent_lens/src/mixins/diagnose_project_support.dart';
+import 'package:flutter_agent_lens/src/mixins/isolate_management_support.dart';
 import 'package:flutter_agent_lens/src/mixins/memory_debugging_support.dart';
 import 'package:flutter_agent_lens/src/mixins/network_capture_support.dart';
 import 'package:flutter_agent_lens/src/mixins/performance_profiling_support.dart';
@@ -44,7 +45,8 @@ final class FlutterAgentLensServer extends MCPServer
         ScreenshotSupport,
         UriResolutionSupport,
         ConnectionSupport,
-        DiagnoseProjectSupport {
+        DiagnoseProjectSupport,
+        IsolateManagementSupport {
   /// Creates a new [FlutterAgentLensServer] instance communicating over the given [channel].
   FlutterAgentLensServer({required StreamChannel<String> channel})
       : super.fromStreamChannel(
@@ -70,6 +72,7 @@ final class FlutterAgentLensServer extends MCPServer
       if (serviceStreamSub != null) serviceStreamSub!.cancel(),
     ]);
     cleanupMemoryDebugging();
+    resetActiveIsolate();
     serviceStreamSub = null;
     registeredMethodsForService.clear();
     cachedLibraryId = null;
@@ -115,6 +118,7 @@ final class FlutterAgentLensServer extends MCPServer
     registerAppInfoTools();
     registerUriResolutionTools();
     registerDtdTools();
+    registerIsolateTools();
     _connectedToolsRegistered = true;
   }
 
