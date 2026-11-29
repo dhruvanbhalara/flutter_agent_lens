@@ -377,7 +377,7 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
     };
     ws.add(jsonEncode(request));
 
-    return completer.future.timeout(
+    return await completer.future.timeout(
       const Duration(seconds: 5),
       onTimeout: () {
         unawaited(ws.close());

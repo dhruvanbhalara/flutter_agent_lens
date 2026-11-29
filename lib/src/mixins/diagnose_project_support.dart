@@ -67,14 +67,16 @@ base mixin DiagnoseProjectSupport
   /// Consolidated project diagnostics handler.
   Future<CallToolResult> _handleDiagnoseProject(CallToolRequest req) async {
     final action = req.requireArg<String>('action');
-    return switch (action) {
+    return await (switch (action) {
       'bundle_size' => _handleAnalyzeBundleSize(req),
       'deep_links' => _handleValidateDeepLinks(req),
-      _ => CallToolResult(
-          content: [TextContent(text: 'Unknown action: $action')],
-          isError: true,
+      _ => Future.value(
+          CallToolResult(
+            content: [TextContent(text: 'Unknown action: $action')],
+            isError: true,
+          ),
         ),
-    };
+    });
   }
 
   /// Handles the analyze_bundle_size tool request.

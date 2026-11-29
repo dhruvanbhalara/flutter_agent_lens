@@ -57,16 +57,18 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
   /// Delegates debug flag actions to respective handlers.
   Future<CallToolResult> _handleDebugFlag(CallToolRequest req) async {
     final action = req.requireArg<String>('action');
-    return switch (action) {
+    return await (switch (action) {
       'toggle' => _handleToggleDebugFlag(req),
       'toggle_package_widgets' => _handleTogglePackageWidgets(req),
       'list_extensions' => _handleListExtensions(req),
       'call_extension' => _handleCallExtension(req),
-      _ => CallToolResult(
-          content: [TextContent(text: 'Unknown debug flag action: $action')],
-          isError: true,
+      _ => Future.value(
+          CallToolResult(
+            content: [TextContent(text: 'Unknown debug flag action: $action')],
+            isError: true,
+          ),
         ),
-    };
+    });
   }
 
   Future<CallToolResult> _handleTogglePackageWidgets(

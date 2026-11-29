@@ -14,7 +14,7 @@ extension VmServiceX on VmService {
     String? isolateId,
   }) async {
     final fullExtensionName = 'ext.flutter.$extensionSuffix';
-    return callServiceExtension(
+    return await callServiceExtension(
       fullExtensionName,
       isolateId: isolateId,
       args: {'enabled': enabled ? 'true' : 'false'},

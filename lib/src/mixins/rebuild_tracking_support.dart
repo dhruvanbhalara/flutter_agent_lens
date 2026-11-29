@@ -562,16 +562,18 @@ base mixin RebuildTrackingSupport
   /// Handles the rebuild_tracking composite tool request.
   Future<CallToolResult> _handleRebuildTracking(CallToolRequest req) async {
     final action = req.requireArg<String>('action');
-    return switch (action) {
+    return await (switch (action) {
       'start' => _handleStartTrackingRebuilds(req),
       'stop' => _handleStopTrackingRebuilds(req),
       'get_counts' => _handleWidgetRebuildCounts(req),
-      _ => CallToolResult(
-          content: [
-            TextContent(text: 'Unknown rebuild tracking action: $action')
-          ],
-          isError: true,
+      _ => Future.value(
+          CallToolResult(
+            content: [
+              TextContent(text: 'Unknown rebuild tracking action: $action'),
+            ],
+            isError: true,
+          ),
         ),
-    };
+    });
   }
 }

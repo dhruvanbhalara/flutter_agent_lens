@@ -1000,17 +1000,19 @@ base mixin NetworkCaptureSupport
   /// Handles the network composite tool request.
   Future<CallToolResult> _handleNetwork(CallToolRequest req) async {
     final action = req.requireArg<String>('action');
-    return switch (action) {
+    return await (switch (action) {
       'start' => _handleStartNetworkCapture(req),
       'stop' => _handleStopNetworkCapture(req),
       'get_profile' => _handleGetNetworkProfile(req),
       'watch' => _handleWatchNetwork(req),
       'get_request_details' => _handleGetHttpRequestDetails(req),
-      _ => CallToolResult(
-          content: [TextContent(text: 'Unknown network action: $action')],
-          isError: true,
+      _ => Future.value(
+          CallToolResult(
+            content: [TextContent(text: 'Unknown network action: $action')],
+            isError: true,
+          ),
         ),
-    };
+    });
   }
 }
 

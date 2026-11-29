@@ -12,14 +12,14 @@ executables:
 
 dependencies:
   args: ^2.7.0
-  dart_mcp: ^0.5.1
+  dart_mcp: ^0.5.2
   dtd: ^4.0.0
-  image: ^4.9.1
+  image: ^4.13.1
   path: ^1.9.1
   stream_channel: ^2.1.4
-  vm_service: ^15.2.0
+  vm_service: ^15.4.0
 
 dev_dependencies:
   lints: 6.1.0
-  test: 1.31.1
-  very_good_analysis: ^10.2.0
+  test: ^1.33.0
+  very_good_analysis: ^11.0.0
