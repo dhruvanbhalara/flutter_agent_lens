@@ -1,4 +1,4 @@
-## [Unreleased]
+## 1.9.0
 
 ### Added
 - Added native MCP Prompts (`PromptsSupport`) and Resources (`ResourcesSupport`) exposing 10 procedural agent skills directly over stdio:
