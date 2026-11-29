@@ -60,6 +60,26 @@ void main() {
         FlutterDebugFlag.fromString('debuginvertoversizedimages'),
         equals(FlutterDebugFlag.invertOversizedImages),
       );
+      expect(
+        FlutterDebugFlag.fromString('profilePlatformChannels'),
+        equals(FlutterDebugFlag.profilePlatformChannels),
+      );
+      expect(
+        FlutterDebugFlag.fromString('profileWidgetBuilds'),
+        equals(FlutterDebugFlag.profileWidgetBuilds),
+      );
+      expect(
+        FlutterDebugFlag.fromString('profileUserWidgetBuilds'),
+        equals(FlutterDebugFlag.profileUserWidgetBuilds),
+      );
+      expect(
+        FlutterDebugFlag.fromString('profileRenderObjectPaints'),
+        equals(FlutterDebugFlag.profileRenderObjectPaints),
+      );
+      expect(
+        FlutterDebugFlag.fromString('profileRenderObjectLayouts'),
+        equals(FlutterDebugFlag.profileRenderObjectLayouts),
+      );
     });
   });
 

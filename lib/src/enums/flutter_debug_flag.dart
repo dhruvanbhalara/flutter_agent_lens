@@ -16,7 +16,37 @@ enum FlutterDebugFlag {
   invertOversizedImages('invertOversizedImages', 'invertOversizedImages'),
 
   /// Adjust animation time dilation (slow motion animations).
-  timeDilation('timeDilation', 'timeDilation');
+  timeDilation('timeDilation', 'timeDilation'),
+
+  /// Profile platform channels in the timeline.
+  profilePlatformChannels(
+    'profilePlatformChannels',
+    'profilePlatformChannels',
+  ),
+
+  /// Profile widget builds in timeline events.
+  profileWidgetBuilds(
+    'profileWidgetBuilds',
+    'profileWidgetBuilds',
+  ),
+
+  /// Profile user widget builds in timeline events.
+  profileUserWidgetBuilds(
+    'profileUserWidgetBuilds',
+    'profileUserWidgetBuilds',
+  ),
+
+  /// Profile RenderObject paints in timeline events.
+  profileRenderObjectPaints(
+    'profileRenderObjectPaints',
+    'profileRenderObjectPaints',
+  ),
+
+  /// Profile RenderObject layouts in timeline events.
+  profileRenderObjectLayouts(
+    'profileRenderObjectLayouts',
+    'profileRenderObjectLayouts',
+  );
 
   const FlutterDebugFlag(this.flagName, this.extensionSuffix);
 

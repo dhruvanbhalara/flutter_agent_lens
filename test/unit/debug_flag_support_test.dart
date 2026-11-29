@@ -279,6 +279,106 @@ void main() {
       expect(text, contains('No registered service extensions found.'));
     });
 
+    test('toggle profilePlatformChannels successfully', () async {
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'debug_flag',
+          arguments: const {
+            'action': 'toggle',
+            'flag_name': 'profilePlatformChannels',
+            'value': 'true',
+          },
+        ),
+      );
+
+      expect(result.isError, isNot(isTrue));
+      expect(
+        fakeVm.lastExtensionCalled,
+        equals('ext.flutter.profilePlatformChannels'),
+      );
+      expect(fakeVm.lastArgs?['enabled'], equals('true'));
+    });
+
+    test('toggle profileWidgetBuilds successfully', () async {
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'debug_flag',
+          arguments: const {
+            'action': 'toggle',
+            'flag_name': 'profileWidgetBuilds',
+            'value': 'true',
+          },
+        ),
+      );
+
+      expect(result.isError, isNot(isTrue));
+      expect(
+        fakeVm.lastExtensionCalled,
+        equals('ext.flutter.profileWidgetBuilds'),
+      );
+      expect(fakeVm.lastArgs?['enabled'], equals('true'));
+    });
+
+    test('toggle profileUserWidgetBuilds successfully', () async {
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'debug_flag',
+          arguments: const {
+            'action': 'toggle',
+            'flag_name': 'profileUserWidgetBuilds',
+            'value': 'false',
+          },
+        ),
+      );
+
+      expect(result.isError, isNot(isTrue));
+      expect(
+        fakeVm.lastExtensionCalled,
+        equals('ext.flutter.profileUserWidgetBuilds'),
+      );
+      expect(fakeVm.lastArgs?['enabled'], equals('false'));
+    });
+
+    test('toggle profileRenderObjectPaints successfully', () async {
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'debug_flag',
+          arguments: const {
+            'action': 'toggle',
+            'flag_name': 'profileRenderObjectPaints',
+            'value': 'true',
+          },
+        ),
+      );
+
+      expect(result.isError, isNot(isTrue));
+      expect(
+        fakeVm.lastExtensionCalled,
+        equals('ext.flutter.profileRenderObjectPaints'),
+      );
+      expect(fakeVm.lastArgs?['enabled'], equals('true'));
+    });
+
+    test('toggle profileRenderObjectLayouts successfully', () async {
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'debug_flag',
+          arguments: const {
+            'action': 'toggle',
+            'flag_name': 'profileRenderObjectLayouts',
+            'value': 'true',
+          },
+        ),
+      );
+
+      expect(result.isError, isNot(isTrue));
+      expect(
+        fakeVm.lastExtensionCalled,
+        equals('ext.flutter.profileRenderObjectLayouts'),
+      );
+      expect(fakeVm.lastArgs?['enabled'], equals('true'));
+    });
+
     test('list_extensions returns not connected when vmService is null',
         () async {
       mock.vmService = null;

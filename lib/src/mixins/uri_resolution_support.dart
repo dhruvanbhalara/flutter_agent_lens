@@ -38,9 +38,30 @@ base mixin UriResolutionSupport
     );
   }
 
+  /// Normalizes a file path or URI string for VM Service resolution.
+  static String normalizeUriString(String input, {required String direction}) {
+    var trimmed = input.trim();
+    if (trimmed.isEmpty) return trimmed;
+
+    // Convert Windows backslashes to forward slashes
+    if (trimmed.contains(r'\')) {
+      trimmed = trimmed.replaceAll(r'\', '/');
+    }
+
+    if (direction == 'to_package') {
+      // Check for Windows drive letter like C:/ or D:/
+      final isWindowsDrive = RegExp('^[a-zA-Z]:/').hasMatch(trimmed);
+      if (isWindowsDrive) {
+        return 'file:///$trimmed';
+      }
+    }
+
+    return trimmed;
+  }
+
   /// Handles the resolve_uri tool execution.
-  Future<CallToolResult> handleResolveUri(CallToolRequest req) async {
-    return await safeToolCall(
+  Future<CallToolResult> handleResolveUri(CallToolRequest req) {
+    return safeToolCall(
       toolName: McpTool.resolveUri.name,
       action: () async {
         final service = vmService;
@@ -67,9 +88,29 @@ base mixin UriResolutionSupport
         final uris = List<String>.from(rawUris);
         final direction = req.arg<String>('direction') ?? 'to_local';
 
+        final normalizedUris = uris
+            .map((u) => normalizeUriString(u, direction: direction))
+            .where((u) => u.isNotEmpty)
+            .toList();
+
+        if (normalizedUris.isEmpty) {
+          return CallToolResult(
+            content: [
+              TextContent(
+                text:
+                    'Invalid argument: "uris" list does not contain any valid paths.',
+              ),
+            ],
+            isError: true,
+          );
+        }
+
         final response = direction == 'to_package'
-            ? await service.lookupPackageUris(currentIsolateId, uris)
-            : await service.lookupResolvedPackageUris(currentIsolateId, uris);
+            ? await service.lookupPackageUris(currentIsolateId, normalizedUris)
+            : await service.lookupResolvedPackageUris(
+                currentIsolateId,
+                normalizedUris,
+              );
 
         final resolvedUris = response.uris ?? [];
         final results = <String, String?>{};
@@ -78,8 +119,8 @@ base mixin UriResolutionSupport
         md.writeln('| Input URI | Resolved URI |');
         md.writeln('| :--- | :--- |');
 
-        for (var i = 0; i < uris.length; i++) {
-          final uri = uris[i];
+        for (var i = 0; i < normalizedUris.length; i++) {
+          final uri = normalizedUris[i];
           final resolved = i < resolvedUris.length ? resolvedUris[i] : null;
           results[uri] = resolved;
           final displayResolved =
