@@ -446,5 +446,25 @@ void main() {
       final text = (result.content.first as TextContent).text;
       expect(text, contains('invalid_action'));
     });
+
+    test('empty isolate_id returns validation error in pause, resume, get_info',
+        () async {
+      for (final action in ['pause', 'resume', 'get_info']) {
+        final result = await server.callTool(
+          CallToolRequest(
+            name: McpTool.isolate.name,
+            arguments: {'action': action, 'isolate_id': ''},
+          ),
+        );
+
+        expect(result.isError, isTrue, reason: 'action=$action');
+        final text = (result.content.first as TextContent).text;
+        expect(
+          text,
+          contains('Parameter isolate_id must not be empty.'),
+          reason: 'action=$action',
+        );
+      }
+    });
   });
 }

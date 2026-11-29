@@ -374,6 +374,49 @@ void main() {
       expect(mock.activeIsolateId, isNull);
       expect(mock.isolateId, equals('main-isolate'));
     });
+
+    test('setActiveIsolate clears cachedLibraryId only when isolate changes',
+        () {
+      mock.isolateId = 'main-isolate';
+      mock.cachedLibraryId = 'lib-main';
+
+      mock.setActiveIsolate('isolate-42');
+      expect(mock.cachedLibraryId, isNull);
+
+      mock.cachedLibraryId = 'lib-worker';
+      mock.setActiveIsolate('isolate-42');
+      expect(mock.cachedLibraryId, equals('lib-worker'));
+    });
+
+    test('resetActiveIsolate and set isolateId clear cachedLibraryId', () {
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+      mock.cachedLibraryId = 'lib-worker';
+
+      mock.resetActiveIsolate();
+      expect(mock.cachedLibraryId, isNull);
+
+      mock.cachedLibraryId = 'lib-main';
+      mock.isolateId = 'main-isolate-2';
+      expect(mock.cachedLibraryId, isNull);
+    });
+
+    test('swapping vmService directly to a non-null instance resets active',
+        () async {
+      final secondVmService = _IsolateFakeVmService();
+      addTearDown(secondVmService.close);
+
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+      mock.cachedLibraryId = 'lib-worker';
+
+      mock.vmService = secondVmService;
+
+      expect(mock.activeIsolateId, isNull);
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.isolateId, equals('main-isolate'));
+    });
   });
 }
 

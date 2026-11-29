@@ -1321,6 +1321,124 @@ void main() {
         },
       );
     });
+
+    group('Multi-isolate Routing & Lifecycle Resets', () {
+      test(
+        'isolate select routes evaluate_expression, breakpoint, and get_call_stack to selected isolate and clears cachedLibraryId',
+        () async {
+          final multiVm = _MultiIsolateFakeVmService();
+          server.vmService = multiVm;
+          server.isolateId = 'isolate_1';
+          server.vmServiceUri = 'ws://127.0.0.1:8181/auth_token/ws';
+
+          // Prime cachedLibraryId on main isolate
+          final mainEval = await server.callTool(
+            CallToolRequest(
+              name: McpTool.evaluateExpression.name,
+              arguments: const {'expression': '1 + 1'},
+            ),
+          );
+          expect(mainEval.isError, isNot(isTrue));
+          expect(server.cachedLibraryId, equals('lib_main'));
+          expect(multiVm.lastEvaluateIsolateId, equals('isolate_1'));
+          expect(multiVm.lastEvaluateTargetId, equals('lib_main'));
+
+          // Select worker isolate
+          final selectResult = await server.callTool(
+            CallToolRequest(
+              name: McpTool.isolate.name,
+              arguments: const {
+                'action': 'select',
+                'isolate_id': 'isolate_worker',
+              },
+            ),
+          );
+          expect(selectResult.isError, isNot(isTrue));
+          expect(server.activeIsolateId, equals('isolate_worker'));
+          expect(server.cachedLibraryId, isNull);
+
+          // evaluate_expression routes to worker and resolves worker library
+          final workerEval = await server.callTool(
+            CallToolRequest(
+              name: McpTool.evaluateExpression.name,
+              arguments: const {'expression': '2 + 2'},
+            ),
+          );
+          expect(workerEval.isError, isNot(isTrue));
+          expect(multiVm.lastEvaluateIsolateId, equals('isolate_worker'));
+          expect(multiVm.lastEvaluateTargetId, equals('lib_worker'));
+
+          // breakpoint routes to worker
+          final bpResult = await server.callTool(
+            CallToolRequest(
+              name: McpTool.breakpoint.name,
+              arguments: const {
+                'action': 'add',
+                'file_path': 'package:my_app/worker.dart',
+                'line': 12,
+              },
+            ),
+          );
+          expect(bpResult.isError, isNot(isTrue));
+          expect(multiVm.lastBreakpointIsolateId, equals('isolate_worker'));
+
+          // get_call_stack routes to worker
+          final stackResult = await server.callTool(
+            CallToolRequest(
+              name: McpTool.getCallStack.name,
+              arguments: const {},
+            ),
+          );
+          expect(stackResult.isError, isNot(isTrue));
+          expect(multiVm.lastGetStackIsolateId, equals('isolate_worker'));
+        },
+      );
+
+      test(
+        'connection disconnect resets activeIsolateId to null',
+        () async {
+          final multiVm = _MultiIsolateFakeVmService();
+          server.vmService = multiVm;
+          server.isolateId = 'isolate_1';
+          server.setActiveIsolate('isolate_worker');
+          expect(server.activeIsolateId, equals('isolate_worker'));
+
+          final disconnectResult = await server.callTool(
+            CallToolRequest(
+              name: McpTool.connection.name,
+              arguments: const {'action': 'disconnect'},
+            ),
+          );
+
+          expect(disconnectResult.isError, isNot(isTrue));
+          expect(server.activeIsolateId, isNull);
+          expect(server.isolateId, isNull);
+        },
+      );
+
+      test(
+        'hot_restart resets activeIsolateId to null and targets main isolate in fallback path',
+        () async {
+          final multiVm = _MultiIsolateFakeVmService();
+          server.vmService = multiVm;
+          server.isolateId = 'isolate_1';
+          server.setActiveIsolate('isolate_worker');
+          expect(server.activeIsolateId, equals('isolate_worker'));
+
+          final restartResult = await server.callTool(
+            CallToolRequest(
+              name: McpTool.hotRestart.name,
+              arguments: const {},
+            ),
+          );
+
+          expect(restartResult.isError, isNot(isTrue));
+          expect(server.activeIsolateId, isNull);
+          expect(server.isolateId, equals('isolate_1'));
+          expect(multiVm.lastServiceExtensionIsolateId, equals('isolate_1'));
+        },
+      );
+    });
   });
 }
 
@@ -1399,6 +1517,130 @@ class NavigationFakeVmService extends FakeVmService {
       kind: InstanceKind.kString,
       valueAsString: evaluateResult ?? '{}',
       valueAsStringIsTruncated: false,
+    );
+  }
+}
+
+class _MultiIsolateFakeVmService extends FakeVmService {
+  String? lastEvaluateIsolateId;
+  String? lastEvaluateTargetId;
+  String? lastBreakpointIsolateId;
+  String? lastGetStackIsolateId;
+  String? lastServiceExtensionIsolateId;
+
+  @override
+  Future<VM> getVM() async {
+    return VM(
+      name: 'FakeVM',
+      operatingSystem: 'android',
+      isolates: [
+        IsolateRef(id: 'isolate_1', name: 'main', isSystemIsolate: false),
+        IsolateRef(
+          id: 'isolate_worker',
+          name: 'worker',
+          isSystemIsolate: false,
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<Isolate> getIsolate(String isolateId) async {
+    if (isolateId == 'isolate_worker') {
+      return Isolate(
+        id: 'isolate_worker',
+        name: 'worker',
+        extensionRPCs: const <String>[],
+        libraries: [
+          LibraryRef(
+            id: 'lib_worker',
+            name: 'worker_lib',
+            uri: 'package:my_app/worker.dart',
+          ),
+        ],
+      );
+    }
+    return Isolate(
+      id: 'isolate_1',
+      name: 'main',
+      extensionRPCs: const ['ext.flutter.restart'],
+      libraries: [
+        LibraryRef(
+          id: 'lib_main',
+          name: 'main_lib',
+          uri: 'package:my_app/main.dart',
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<Response> callServiceExtension(
+    String method, {
+    String? isolateId,
+    Map<String, dynamic>? args,
+  }) {
+    lastServiceExtensionIsolateId = isolateId;
+    return super.callServiceExtension(method, isolateId: isolateId, args: args);
+  }
+
+  @override
+  Future<Response> evaluate(
+    String isolateId,
+    String targetId,
+    String expression, {
+    Map<String, String>? scope,
+    bool? disableBreakpoints,
+    String? idZoneId,
+  }) {
+    lastEvaluateIsolateId = isolateId;
+    lastEvaluateTargetId = targetId;
+    return super.evaluate(
+      isolateId,
+      targetId,
+      expression,
+      scope: scope,
+      disableBreakpoints: disableBreakpoints,
+      idZoneId: idZoneId,
+    );
+  }
+
+  @override
+  Future<Breakpoint> addBreakpointWithScriptUri(
+    String isolateId,
+    String scriptUri,
+    int line, {
+    int? column,
+  }) {
+    lastBreakpointIsolateId = isolateId;
+    return super.addBreakpointWithScriptUri(
+      isolateId,
+      scriptUri,
+      line,
+      column: column,
+    );
+  }
+
+  @override
+  Future<Stack> getStack(
+    String isolateId, {
+    String? idZoneId,
+    int? limit,
+  }) async {
+    lastGetStackIsolateId = isolateId;
+    return Stack(
+      frames: [
+        Frame(
+          index: 0,
+          function: FuncRef(id: 'func_1', name: 'workerEntry'),
+          location: SourceLocation(
+            script:
+                ScriptRef(id: 'script_1', uri: 'package:my_app/worker.dart'),
+            line: 10,
+          ),
+        ),
+      ],
+      messages: [],
     );
   }
 }
