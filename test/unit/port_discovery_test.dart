@@ -24,6 +24,20 @@ class MockProcessRunner implements ProcessRunner {
   }) async {
     return onRun(executable, arguments);
   }
+
+  @override
+  ProcessResult runSync(
+    String executable,
+    List<String> arguments, {
+    String? workingDirectory,
+    Map<String, String>? environment,
+    bool includeParentEnvironment = true,
+    bool runInShell = false,
+    Encoding stdoutEncoding = systemEncoding,
+    Encoding stderrEncoding = systemEncoding,
+  }) {
+    return onRun(executable, arguments);
+  }
 }
 
 class FakeHttpClient implements HttpClient {
