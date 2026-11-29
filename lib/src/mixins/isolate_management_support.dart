@@ -163,62 +163,71 @@ base mixin IsolateManagementSupport
   Future<CallToolResult> _handlePauseIsolate(
     CallToolRequest req,
     VmService service,
-  ) async {
-    final targetId = req.strArg('isolate_id') ?? isolateId;
-    if (targetId == null || targetId.isEmpty) {
-      return notConnected();
-    }
-
-    try {
-      await service.pause(targetId);
-      stderr.writeln('[mcp:isolate] Paused isolate: $targetId');
-
-      return serializeDualFormat(
-        req: req,
-        title: 'Isolate Paused',
-        markdownBody: 'Paused isolate `$targetId`.',
-        structuredData: {
-          'isolate_id': targetId,
-          'paused': true,
-        },
-      );
-    } on SentinelException catch (e) {
-      stderr.writeln('[mcp:isolate] Sentinel pausing isolate $targetId: $e');
-      return _errorResult('Isolate $targetId is no longer available: $e');
-    } on RPCError catch (e) {
-      stderr.writeln('[mcp:isolate] RPCError pausing isolate $targetId: $e');
-      return _errorResult('Failed to pause isolate $targetId: ${e.message}');
-    }
+  ) {
+    return _executeIsolateStateChange(
+      req: req,
+      operation: service.pause,
+      verbPast: 'Paused',
+      verbPresent: 'pausing',
+      verbInfinitive: 'pause',
+      title: 'Isolate Paused',
+      stateKey: 'paused',
+    );
   }
 
   Future<CallToolResult> _handleResumeIsolate(
     CallToolRequest req,
     VmService service,
-  ) async {
-    final targetId = req.strArg('isolate_id') ?? isolateId;
-    if (targetId == null || targetId.isEmpty) {
-      return notConnected();
-    }
+  ) {
+    return _executeIsolateStateChange(
+      req: req,
+      operation: service.resume,
+      verbPast: 'Resumed',
+      verbPresent: 'resuming',
+      verbInfinitive: 'resume',
+      title: 'Isolate Resumed',
+      stateKey: 'resumed',
+    );
+  }
+
+  Future<CallToolResult> _executeIsolateStateChange({
+    required CallToolRequest req,
+    required Future<Success> Function(String isolateId) operation,
+    required String verbPast,
+    required String verbPresent,
+    required String verbInfinitive,
+    required String title,
+    required String stateKey,
+  }) async {
+    final resolved = _resolveTargetIsolateId(req);
+    if (resolved.error != null) return resolved.error!;
+    final targetId = resolved.isolateId!;
 
     try {
-      await service.resume(targetId);
-      stderr.writeln('[mcp:isolate] Resumed isolate: $targetId');
+      await operation(targetId);
+      stderr.writeln('[mcp:isolate] $verbPast isolate: $targetId');
 
       return serializeDualFormat(
         req: req,
-        title: 'Isolate Resumed',
-        markdownBody: 'Resumed isolate `$targetId`.',
+        title: title,
+        markdownBody: '$verbPast isolate `$targetId`.',
         structuredData: {
           'isolate_id': targetId,
-          'resumed': true,
+          stateKey: true,
         },
       );
     } on SentinelException catch (e) {
-      stderr.writeln('[mcp:isolate] Sentinel resuming isolate $targetId: $e');
+      stderr.writeln(
+        '[mcp:isolate] Sentinel $verbPresent isolate $targetId: $e',
+      );
       return _errorResult('Isolate $targetId is no longer available: $e');
     } on RPCError catch (e) {
-      stderr.writeln('[mcp:isolate] RPCError resuming isolate $targetId: $e');
-      return _errorResult('Failed to resume isolate $targetId: ${e.message}');
+      stderr.writeln(
+        '[mcp:isolate] RPCError $verbPresent isolate $targetId: $e',
+      );
+      return _errorResult(
+        'Failed to $verbInfinitive isolate $targetId: ${e.message}',
+      );
     }
   }
 
@@ -226,10 +235,9 @@ base mixin IsolateManagementSupport
     CallToolRequest req,
     VmService service,
   ) async {
-    final targetId = req.strArg('isolate_id') ?? isolateId;
-    if (targetId == null || targetId.isEmpty) {
-      return notConnected();
-    }
+    final resolved = _resolveTargetIsolateId(req);
+    if (resolved.error != null) return resolved.error!;
+    final targetId = resolved.isolateId!;
 
     try {
       final isolate = await service.getIsolate(targetId);
@@ -304,6 +312,23 @@ base mixin IsolateManagementSupport
         'Failed to get info for isolate $targetId: ${e.message}',
       );
     }
+  }
+
+  ({String? isolateId, CallToolResult? error}) _resolveTargetIsolateId(
+    CallToolRequest req,
+  ) {
+    final explicitId = req.strArg('isolate_id');
+    if (explicitId != null && explicitId.trim().isEmpty) {
+      return (
+        isolateId: null,
+        error: _errorResult('Parameter isolate_id must not be empty.'),
+      );
+    }
+    final targetId = explicitId ?? isolateId;
+    if (targetId == null || targetId.isEmpty) {
+      return (isolateId: null, error: notConnected());
+    }
+    return (isolateId: targetId, error: null);
   }
 
   CallToolResult _errorResult(String message) {

@@ -25,13 +25,11 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
   /// Sets the active VM Service connection and manages the isolate event listener.
   set vmService(VmService? service) {
     if (identical(_vmService, service)) return;
+    resetActiveIsolate();
     unawaited(_isolateStreamSub?.cancel());
     _isolateStreamSub = null;
     _vmService = service;
-    if (service == null) {
-      resetActiveIsolate();
-      return;
-    }
+    if (service == null) return;
     _isolateStreamSub = service.onIsolateEvent.listen((event) {
       if (event.kind == EventKind.kIsolateExit &&
           _activeIsolateId != null &&
@@ -55,20 +53,27 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
   String? get isolateId => _activeIsolateId ?? _mainIsolateId;
 
   /// Updates the underlying main isolate ID.
-  set isolateId(String? id) => _mainIsolateId = id;
+  set isolateId(String? id) {
+    if (_activeIsolateId == null && id != _mainIsolateId) {
+      cachedLibraryId = null;
+    }
+    _mainIsolateId = id;
+  }
 
   /// The explicitly selected worker isolate ID, or `null` when targeting main.
   String? get activeIsolateId => _activeIsolateId;
 
   /// Sets the currently active isolate for tool execution.
-  // ignore: use_setters_to_change_properties
   void setActiveIsolate(String? id) {
+    if (id == _activeIsolateId) return;
     _activeIsolateId = id;
+    cachedLibraryId = null;
   }
 
   /// Resets the active isolate back to default (main isolate).
   void resetActiveIsolate() {
     _activeIsolateId = null;
+    cachedLibraryId = null;
   }
 
   /// The absolute path to the local Flutter project workspace root.
@@ -115,7 +120,7 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
       if (e.code != 103) {
         stderr.writeln('[mcp] Failed to listen to Isolate stream: $e');
       }
-    } on Exception catch (e) {
+    } catch (e) {
       stderr.writeln('[mcp] Failed to listen to Isolate stream: $e');
     }
   }

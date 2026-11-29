@@ -167,7 +167,7 @@ dart run skills@ add https://github.com/dhruvanbhalara/flutter_agent_lens --all
 - Ensure your Flutter application is running in debug or profile mode. Release builds disable the VM Service.
 - Check that the port is accessible. If running on physical devices or emulators, you may need to map ports using ADB: `adb reverse tcp:8181 tcp:8181`.
 - If `discover_apps` fails to connect, verify that your application has initialized the Dart Development Service (DDS). You can check by running `discover_apps` with `autoConnect: false` to list active endpoints.
- 
+
 ### Layout File Path Mapping Fails
 - When connecting via `connect`, ensure you provide the absolute path to your local Flutter project directory in the `workspace_root` argument. This allows the path resolver to match package references back to your local files.
 
