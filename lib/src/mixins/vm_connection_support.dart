@@ -17,14 +17,59 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
   static final _lineNumberSuffix = RegExp(r':(\d+)$');
   static final _pubspecNamePattern = RegExp(r'(?:^|\n)name:\s*([A-Za-z0-9_]+)');
 
+  VmService? _vmService;
+
   /// The active connection to the Dart VM Service.
-  VmService? vmService;
+  VmService? get vmService => _vmService;
+
+  /// Sets the active VM Service connection and manages the isolate event listener.
+  set vmService(VmService? service) {
+    if (identical(_vmService, service)) return;
+    unawaited(_isolateStreamSub?.cancel());
+    _isolateStreamSub = null;
+    _vmService = service;
+    if (service == null) {
+      resetActiveIsolate();
+      return;
+    }
+    _isolateStreamSub = service.onIsolateEvent.listen((event) {
+      if (event.kind == EventKind.kIsolateExit &&
+          _activeIsolateId != null &&
+          event.isolate?.id == _activeIsolateId) {
+        resetActiveIsolate();
+        stderr.writeln(
+          '[mcp] Active isolate exited (${event.isolate?.id}); reverted to main isolate.',
+        );
+      }
+    });
+    unawaited(_listenIsolateStream(service));
+  }
 
   /// The active VM Service URI.
   String? vmServiceUri;
 
-  /// The active main isolate ID.
-  String? isolateId;
+  String? _mainIsolateId;
+  String? _activeIsolateId;
+
+  /// The active isolate ID for tool execution, falling back to main isolate ID.
+  String? get isolateId => _activeIsolateId ?? _mainIsolateId;
+
+  /// Updates the underlying main isolate ID.
+  set isolateId(String? id) => _mainIsolateId = id;
+
+  /// The explicitly selected worker isolate ID, or `null` when targeting main.
+  String? get activeIsolateId => _activeIsolateId;
+
+  /// Sets the currently active isolate for tool execution.
+  // ignore: use_setters_to_change_properties
+  void setActiveIsolate(String? id) {
+    _activeIsolateId = id;
+  }
+
+  /// Resets the active isolate back to default (main isolate).
+  void resetActiveIsolate() {
+    _activeIsolateId = null;
+  }
 
   /// The absolute path to the local Flutter project workspace root.
   String? workspaceRoot;
@@ -52,6 +97,9 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
   // ignore: cancel_subscriptions
   StreamSubscription<Event>? serviceStreamSub;
 
+  /// Subscription to the VM Service's stream of isolate lifecycle events.
+  StreamSubscription<Event>? _isolateStreamSub;
+
   /// Server-wide response format preference (markdown or json).
   String _responseFormat =
       Platform.environment['MCP_RESPONSE_FORMAT'] ?? 'markdown';
@@ -60,8 +108,24 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
   String get responseFormat => _responseFormat;
   set responseFormat(String value) => _responseFormat = value;
 
+  Future<void> _listenIsolateStream(VmService service) async {
+    try {
+      await service.streamListen(EventStreams.kIsolate);
+    } on RPCError catch (e) {
+      if (e.code != 103) {
+        stderr.writeln('[mcp] Failed to listen to Isolate stream: $e');
+      }
+    } on Exception catch (e) {
+      stderr.writeln('[mcp] Failed to listen to Isolate stream: $e');
+    }
+  }
+
   /// Performs cleanup operations on active streams and daemon clients.
-  FutureOr<void> cleanupStreams() {}
+  FutureOr<void> cleanupStreams() async {
+    await _isolateStreamSub?.cancel();
+    _isolateStreamSub = null;
+    resetActiveIsolate();
+  }
 
   /// Registers all tools requiring active VM connection.
   void registerConnectedTools();
@@ -193,9 +257,16 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
         final activeIsolates =
             isolates.where((i) => i.isSystemIsolate != true).toList();
         if (activeIsolates.isNotEmpty) {
-          isolateId = activeIsolates.first.id;
+          _mainIsolateId = activeIsolates.first.id;
         } else {
-          isolateId = isolates.first.id;
+          _mainIsolateId = isolates.first.id;
+        }
+        if (_activeIsolateId != null &&
+            !isolates.any((i) => i.id == _activeIsolateId)) {
+          stderr.writeln(
+            '[mcp] Active isolate $_activeIsolateId no longer exists; reverting to main isolate.',
+          );
+          resetActiveIsolate();
         }
         cachedLibraryId = null;
         cachedPackageName = null;
