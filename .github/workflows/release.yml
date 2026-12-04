@@ -67,6 +67,22 @@ jobs:
       - name: Install dependencies
         run: dart pub get --no-example
 
+      - name: Verify skills and generated catalog are committed and up to date
+        run: |
+          if [ -n "$(git status --porcelain skills/)" ]; then
+            echo "Error: Uncommitted changes or untracked files detected in skills/. Aborting release."
+            git status --short skills/
+            exit 1
+          fi
+          dart run tool/generate_skills_catalog.dart
+          if ! git diff --exit-code lib/src/skills/agent_skills_catalog.dart; then
+            echo "Error: lib/src/skills/agent_skills_catalog.dart is out of sync or uncommitted. Aborting release."
+            exit 1
+          fi
+
+      - name: Validate AI package skills
+        run: dart run skills_lint --skills-directory skills/
+
       - name: Verify publishing eligibility
         run: dart pub publish --dry-run
 

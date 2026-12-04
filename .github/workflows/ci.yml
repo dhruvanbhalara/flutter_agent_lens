@@ -25,6 +25,14 @@ jobs:
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      - name: Verify generated skills catalog is up to date
+        run: |
+          dart run tool/generate_skills_catalog.dart
+          git diff --exit-code lib/src/skills/agent_skills_catalog.dart
+
+      - name: Validate AI package skills
+        run: dart run skills_lint --skills-directory skills/
+
       - name: Analyze code
         run: dart analyze --fatal-infos --fatal-warnings
 

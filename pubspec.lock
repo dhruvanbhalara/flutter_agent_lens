@@ -49,6 +49,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
+  checked_yaml:
+    dependency: transitive
+    description:
+      name: checked_yaml
+      sha256: "959525d3162f249993882720d52b7e0c833978df229be20702b33d48d91de70f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.4"
   cli_config:
     dependency: transitive
     description:
@@ -201,6 +209,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
+  json_annotation:
+    dependency: transitive
+    description:
+      name: json_annotation
+      sha256: "2a743920d81b7910627f68ee2c9ac1fc0bfee32b9fc3403587d7c6791ca12f80"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.12.0"
   json_rpc_2:
     dependency: transitive
     description:
@@ -297,6 +313,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.1"
+  pubspec_parse:
+    dependency: transitive
+    description:
+      name: pubspec_parse
+      sha256: "9ac81c01ffd6a9cf9b2713288834fbaaf6aebde05ffdf02d380e68b8e06f27d8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.7.0"
   shelf:
     dependency: transitive
     description:
@@ -329,6 +353,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.0"
+  skills_lint:
+    dependency: "direct dev"
+    description:
+      name: skills_lint
+      sha256: "65573cb01cd7c16e7fe11b1d9e2e1cb5d3aacaa4bb879b9b9b7f1df0206bf99d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.3+1"
   source_map_stack_trace:
     dependency: transitive
     description:
@@ -385,6 +417,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  tar:
+    dependency: transitive
+    description:
+      name: tar
+      sha256: "79ce92538b975085b75ed0b39a627981531f401d9f2a962dae2efe32cccb080c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.0"
   term_glyph:
     dependency: transitive
     description:

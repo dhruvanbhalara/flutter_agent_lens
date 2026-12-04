@@ -13,6 +13,7 @@ import 'package:flutter_agent_lens/src/mixins/performance_profiling_support.dart
 import 'package:flutter_agent_lens/src/mixins/rebuild_tracking_support.dart';
 import 'package:flutter_agent_lens/src/mixins/screenshot_support.dart';
 import 'package:flutter_agent_lens/src/mixins/scroll_gesture_support.dart';
+import 'package:flutter_agent_lens/src/mixins/skills_prompt_support.dart';
 import 'package:flutter_agent_lens/src/mixins/uri_resolution_support.dart';
 import 'package:flutter_agent_lens/src/mixins/vm_connection_support.dart';
 import 'package:flutter_agent_lens/src/mixins/widget_inspection_support.dart';
@@ -25,6 +26,9 @@ import 'package:stream_channel/stream_channel.dart';
 final class FlutterAgentLensServer extends MCPServer
     with
         ToolsSupport,
+        PromptsSupport,
+        ResourcesSupport,
+        SkillsPromptSupport,
         LoggingSupport,
         RootsTrackingSupport,
         VmConnectionSupport,
@@ -47,7 +51,7 @@ final class FlutterAgentLensServer extends MCPServer
           channel,
           implementation: Implementation(
             name: 'flutter_agent_lens',
-            version: '1.8.3',
+            version: '1.9.0',
           ),
           instructions: 'A tool server to interact with running Flutter apps. '
               'Connect using the connect tool, or discover running apps with discover_apps.',
@@ -85,10 +89,11 @@ final class FlutterAgentLensServer extends MCPServer
   /// Track whether connected tools are currently registered.
   bool _connectedToolsRegistered = false;
 
-  /// Registers all connection and project diagnostics tools at startup.
+  /// Registers all connection, skills prompts/resources, and project diagnostics tools at startup.
   void _registerTools() {
     registerConnectionTools();
     registerDiagnoseProjectTools();
+    registerSkillsPromptsAndResources();
   }
 
   /// Registers all tools requiring active VM connection.

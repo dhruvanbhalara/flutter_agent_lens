@@ -131,6 +131,33 @@ To keep payloads light, these settings are supported:
 
 ---
 
+## AI Agent Skills & Native MCP Prompts
+
+`flutter_agent_lens` supports both native MCP in-band discovery and out-of-band package skills conforming to the [Agent Skills specification](https://agentskills.io).
+
+### 1. In-Band Native MCP Prompts & Resources (Zero Configuration)
+When any MCP client (Claude Code, Cursor, Antigravity, Cline) connects to `flutter_agent_lens`, the server automatically advertises 10 procedural workflow prompts and documentation resources:
+- `flutter-agent-lens-connection`: Locate active Flutter apps and manage VM Service / DTD sessions.
+- `flutter-agent-lens-project-diagnostics`: Build bundle size breakdown, deep links auditing, and URI translation.
+- `flutter-agent-lens-widget-inspection`: Widget tree traversal, layout constraints, and rebuild frequencies.
+- `flutter-agent-lens-profiling-and-jank`: UI/raster thread frame jank diagnosis and CPU execution hotspots.
+- `flutter-agent-lens-memory-leak-audit`: Heap allocation diffing, retainer chains, and GC pressure streams.
+- `flutter-agent-lens-network-observability`: Live HTTP traffic recording, latency thresholds, and body inspection.
+- `flutter-agent-lens-logs-and-framework-errors`: Structured `Flutter.Error` capture and buffered console logs.
+- `flutter-agent-lens-debug-flags-and-extensions`: Visual debug flags, package widget filtering, and custom RPCs.
+- `flutter-agent-lens-interactive-debugging`: Breakpoints, paused call stack frames, exception modes, and hot reload.
+- `flutter-agent-lens-visual-verification`: Screen captures, baseline images, and pixel regression comparisons.
+
+Full skill documentation is also readable via MCP resources at `lens://skills/<skill_name>.md`.
+
+### 2. Out-of-Band Git Skill Installation
+For assistants that discover skills through `.agents/skills/`, install the skills into any workspace without modifying `pubspec.yaml`:
+```bash
+dart run skills@ add https://github.com/dhruvanbhalara/flutter_agent_lens --all
+```
+
+---
+
 ## Troubleshooting
 
 ### Connection Fails

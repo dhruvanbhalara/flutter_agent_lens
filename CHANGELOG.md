@@ -1,3 +1,21 @@
+## 1.9.0
+
+### Added
+- Added native MCP Prompts (`PromptsSupport`) and Resources (`ResourcesSupport`) exposing 10 procedural agent skills directly over stdio:
+  - `flutter-agent-lens-connection`
+  - `flutter-agent-lens-project-diagnostics`
+  - `flutter-agent-lens-widget-inspection`
+  - `flutter-agent-lens-profiling-and-jank`
+  - `flutter-agent-lens-memory-leak-audit`
+  - `flutter-agent-lens-network-observability`
+  - `flutter-agent-lens-logs-and-framework-errors`
+  - `flutter-agent-lens-debug-flags-and-extensions`
+  - `flutter-agent-lens-interactive-debugging`
+  - `flutter-agent-lens-visual-verification`
+- Packaged 10 Agent Skills specification (`agentskills.io`) bundles under `skills/` validated against `package:skills_lint` and reference validators.
+- Added pre-build tool script `tool/generate_skills_catalog.dart` to keep `skills/*/SKILL.md` as the single source of truth.
+- Integrated automated skill validation and catalog synchronization checks into CI and Release workflows.
+
 ## 1.8.3
 
 ### Added
