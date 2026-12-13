@@ -294,7 +294,7 @@ void main() {
     });
 
     test(
-        'every PromptArgument.name on any skill exists in at least one registered tool inputSchema',
+        'every PromptArgument.name on a skill exists in the inputSchema of tools referenced by that skill',
         () async {
       final controller = StreamChannelController<String>();
       final server = FlutterAgentLensServer(channel: controller.local);
@@ -308,18 +308,40 @@ void main() {
       server.registerConnectedTools();
 
       final toolsResult = await server.listTools(ListToolsRequest());
-      final allToolProperties = <String>{
-        for (final tool in toolsResult.tools)
-          ...?tool.inputSchema.properties?.keys,
+      final toolsByName = {
+        for (final tool in toolsResult.tools) tool.name: tool,
       };
+      final jsonBlockRegex = RegExp(r'```json\s*([\s\S]*?)```');
 
       for (final skill in agentSkillsCatalog) {
+        if (skill.arguments.isEmpty) continue;
+
+        final referencedTools = <String>{};
+        for (final match in jsonBlockRegex.allMatches(skill.markdownBody)) {
+          final decoded = jsonDecode(match.group(1)!.trim());
+          if (decoded is Map<String, dynamic> && decoded['name'] is String) {
+            referencedTools.add(decoded['name'] as String);
+          }
+        }
+
+        expect(
+          referencedTools,
+          isNotEmpty,
+          reason:
+              'Skill ${skill.name} declares PromptArguments but references no tools in JSON examples',
+        );
+
+        final targetToolProperties = <String>{
+          for (final toolName in referencedTools)
+            ...?toolsByName[toolName]?.inputSchema.properties?.keys,
+        };
+
         for (final arg in skill.arguments) {
           expect(
-            allToolProperties,
+            targetToolProperties,
             contains(arg.name),
             reason:
-                'Skill ${skill.name} declares PromptArgument "${arg.name}" which is not in any registered tool inputSchema.properties',
+                'Skill ${skill.name} declares PromptArgument "${arg.name}" which is not in inputSchema.properties of its referenced tools ($referencedTools)',
           );
         }
       }
