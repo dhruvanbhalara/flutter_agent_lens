@@ -72,10 +72,11 @@ Find immediate references pointing to instances of a class:
 Persist and compare complete heap snapshots:
 - Snapshot current heap: `{"action": "get_snapshot", "topN": 20, "forceGC": true}`
 - Save named snapshot: `{"action": "save", "name": "baseline_nav"}`
+- List saved snapshots: `{"action": "list"}`
 - Compare two snapshots: `{"action": "compare", "before": "baseline_nav", "after": "post_nav", "topN": 15}`
 
-### 5. Monitor Garbage Collection Pressure
-Detect excessive GC cycles degrading UI frame rates:
+### 5. Monitor Garbage Collection & Memory Timeline
+Detect excessive GC cycles degrading UI frame rates, trigger manual GC, or inspect memory breakdown:
 ```json
 {
   "name": "memory",
@@ -86,4 +87,16 @@ Detect excessive GC cycles degrading UI frame rates:
   }
 }
 ```
-Use `start_gc_stream` and `stop_gc_stream` for continuous GC event streaming.
+- Stream GC events continuously: `start_gc_stream` and `stop_gc_stream`
+- Force GC and report freed bytes: `{"action": "force_gc"}`
+- Record RSS, heap, and GC timeline over a window:
+```json
+{
+  "name": "memory",
+  "arguments": {
+    "action": "get_memory_timeline",
+    "duration_seconds": 10.0
+  }
+}
+```
+- Get a plain-English RSS/heap/external/raster overview: `{"action": "explain_memory_breakdown"}`

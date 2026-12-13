@@ -23,6 +23,8 @@ void main() {
       );
     });
 
+    tearDown(() => server.shutdown());
+
     test(
         'listPrompts advertises all 10 registered skills as native MCP prompts',
         () async {
@@ -243,6 +245,45 @@ void main() {
       expect(
         (resourceResult.contents.first as TextResourceContents).text,
         contains('# Connection & App Discovery'),
+      );
+
+      await connection.shutdown();
+      await rpcServer.shutdown();
+    });
+
+    test(
+        'end-to-end JSON-RPC client receives error for unknown prompt and unknown resource URI',
+        () async {
+      final rpcController = StreamChannelController<String>();
+      final rpcServer = FlutterAgentLensServer(channel: rpcController.local);
+      final client = MCPClient(
+        Implementation(name: 'e2e_error_test_client', version: '1.0.0'),
+      );
+      final connection = client.connectServer(rpcController.foreign);
+
+      await connection.initialize(
+        InitializeRequest(
+          protocolVersion: ProtocolVersion.v2024_11_05,
+          capabilities: ClientCapabilities(),
+          clientInfo: client.implementation,
+        ),
+      );
+      connection.notifyInitialized();
+
+      await expectLater(
+        () => connection.getPrompt(
+          GetPromptRequest(name: 'flutter-agent-lens-nonexistent'),
+        ),
+        throwsA(isA<Exception>()),
+      );
+
+      await expectLater(
+        () => connection.readResource(
+          ReadResourceRequest(
+            uri: 'lens://skills/flutter-agent-lens-nonexistent.md',
+          ),
+        ),
+        throwsA(isA<Exception>()),
       );
 
       await connection.shutdown();

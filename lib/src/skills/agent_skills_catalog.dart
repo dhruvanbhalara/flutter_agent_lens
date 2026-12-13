@@ -64,7 +64,9 @@ class AgentSkillDefinition {
     }
 
     final buffer = StringBuffer(markdownBody);
-    buffer.writeln('\n## Active Invocation Context');
+    buffer.writeln();
+    buffer.writeln();
+    buffer.writeln('## Active Invocation Context');
     for (final entry in activeEntries) {
       buffer.writeln('- **${entry.key}**: `${entry.value}`');
     }
@@ -81,7 +83,6 @@ const List<AgentSkillDefinition> agentSkillsCatalog = [
     description:
         'Discover running Flutter apps, establish Dart VM Service or Dart Tooling Daemon (DTD) connections, inspect VM metadata, and retrieve active IDE cursor positions. Use when connecting to a running Flutter app, discovering VM Service URIs, or checking IDE cursor context.',
     markdownBody: '''
-
 # Connection & App Discovery
 
 Follow this workflow to locate active Flutter apps and establish debugging sessions.
@@ -166,7 +167,6 @@ Clean up streams and close connections when debugging ends:
     description:
         'Toggle Flutter runtime rendering flags like debugPaintSizeEnabled, filter package widgets, discover registered service extensions, and invoke arbitrary extension RPCs. Use when toggling visual layout overlays, timeline profiling flags, or calling ext.flutter.* service extensions.',
     markdownBody: '''
-
 # Debug Flags & Service Extensions
 
 Follow this workflow to toggle visual rendering flags, filter third-party package widgets, and interact with service extensions.
@@ -246,7 +246,6 @@ Execute an arbitrary extension RPC registered by Flutter or third-party packages
     description:
         'Manage breakpoints, inspect paused call stack frames, configure exception pause modes, evaluate Dart expressions in running isolates, and trigger hot reload or hot restart. Use when setting breakpoints, inspecting paused stack traces, evaluating runtime expressions, or reloading code.',
     markdownBody: '''
-
 # Interactive Debugging, Breakpoints & Expression Evaluation
 
 Follow this workflow to control application execution, step through code, and evaluate runtime expressions.
@@ -342,7 +341,6 @@ Allows dynamic state inspection, method invocation, and runtime variable verific
     description:
         'Capture structured Flutter framework red-screen errors, inspect error diagnostics and stack traces, read console buffers, and stream live stdout/stderr. Use when debugging Flutter layout/assertion errors, red screens, or runtime console output.',
     markdownBody: '''
-
 # Logs & Framework Error Diagnostics
 
 Follow this workflow to inspect Flutter framework exceptions, red-screen crashes, and live console streams.
@@ -401,7 +399,6 @@ Sample live console logs over a duration window while filtering by topic:
     description:
         'Audit Flutter memory leaks, compare allocation differences across screens, trace retaining paths holding dead objects, and monitor GC pressure. Use when investigating memory growth, retained controllers/states, or frequent garbage collection.',
     markdownBody: '''
-
 # Memory Leak Auditing & Heap Allocation Diffing
 
 Follow this workflow to locate retaining references causing memory leaks in Flutter applications.
@@ -471,10 +468,11 @@ Find immediate references pointing to instances of a class:
 Persist and compare complete heap snapshots:
 - Snapshot current heap: `{"action": "get_snapshot", "topN": 20, "forceGC": true}`
 - Save named snapshot: `{"action": "save", "name": "baseline_nav"}`
+- List saved snapshots: `{"action": "list"}`
 - Compare two snapshots: `{"action": "compare", "before": "baseline_nav", "after": "post_nav", "topN": 15}`
 
-### 5. Monitor Garbage Collection Pressure
-Detect excessive GC cycles degrading UI frame rates:
+### 5. Monitor Garbage Collection & Memory Timeline
+Detect excessive GC cycles degrading UI frame rates, trigger manual GC, or inspect memory breakdown:
 ```json
 {
   "name": "memory",
@@ -485,7 +483,19 @@ Detect excessive GC cycles degrading UI frame rates:
   }
 }
 ```
-Use `start_gc_stream` and `stop_gc_stream` for continuous GC event streaming.''',
+- Stream GC events continuously: `start_gc_stream` and `stop_gc_stream`
+- Force GC and report freed bytes: `{"action": "force_gc"}`
+- Record RSS, heap, and GC timeline over a window:
+```json
+{
+  "name": "memory",
+  "arguments": {
+    "action": "get_memory_timeline",
+    "duration_seconds": 10.0
+  }
+}
+```
+- Get a plain-English RSS/heap/external/raster overview: `{"action": "explain_memory_breakdown"}`''',
   ),
   AgentSkillDefinition(
     id: 'network_observability',
@@ -494,7 +504,6 @@ Use `start_gc_stream` and `stop_gc_stream` for continuous GC event streaming.'''
     description:
         'Capture live Flutter HTTP network traffic, record requests and responses, stream calls in real-time, inspect headers, and examine payload bodies. Use when debugging API calls, slow network requests, HTTP status codes, or response payloads.',
     markdownBody: '''
-
 # HTTP Network Traffic Observability
 
 Follow this workflow to record, profile, and inspect network requests made by running Flutter applications.
@@ -575,7 +584,6 @@ End the capture session and free internal buffers:
     description:
         'Diagnose Flutter UI frame render jank, detect raster and UI thread spikes exceeding the device frame budget, and identify CPU execution hotspots. Use when investigating UI stutter, dropped frames, or slow Dart execution.',
     markdownBody: '''
-
 # Frame Render Jank & CPU Profiling
 
 Follow this workflow to diagnose UI stutter and trace CPU execution bottlenecks.
@@ -641,7 +649,6 @@ Focus on methods with high exclusive execution time percentages.''',
     description:
         'Run local Flutter project build bundle size analysis, validate platform deep links, translate package URIs to disk file paths, and configure output format. Use when analyzing APK/IPA/web bundle sizes, auditing App/Universal Links, or resolving package URIs.',
     markdownBody: '''
-
 # Project Diagnostics & URI Resolution
 
 Follow this workflow to analyze project build assets, test deep link configurations, and map package URIs.
@@ -727,7 +734,6 @@ Supported values: `"markdown"` (default, optimized for agent readability) or `"j
     description:
         'Capture Flutter application screen captures, record visual baseline reference images, and execute pixel diff comparisons for visual regression testing. Use when inspecting rendered UI or verifying visual changes against a baseline.',
     markdownBody: '''
-
 # Visual Screen Capture & Regression Testing
 
 Follow this workflow to verify UI rendering state and run pixel regression comparisons.
@@ -785,7 +791,6 @@ Returns:
     description:
         'Inspect Flutter widget trees, examine layout constraints and render objects, track rebuild frequencies, inspect Router route stacks, and trigger scroll gestures. Use when debugging widget layout, excessive rebuilds, navigation routes, or scrolling.',
     markdownBody: '''
-
 # Widget Inspection, Rebuild Tracking & Navigation
 
 Follow this workflow to inspect Flutter widget hierarchies, identify excessive build calls, and navigate routes.

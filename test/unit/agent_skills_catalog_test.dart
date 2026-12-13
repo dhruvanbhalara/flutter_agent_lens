@@ -76,12 +76,27 @@ void main() {
               'Frontmatter description mismatch in skills/${skill.name}/SKILL.md',
         );
 
-        // Verify the markdown body is non-empty and starts with a markdown heading
+        // Verify the markdown body starts directly with a level-1 heading (no leading newline)
         expect(
-          skill.markdownBody.trim().startsWith('# '),
+          skill.markdownBody.startsWith('# '),
           isTrue,
           reason:
               'Markdown body for ${skill.name} must start with a level-1 heading',
+        );
+
+        final match = RegExp(r'^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$')
+            .firstMatch(content);
+        expect(
+          match,
+          isNotNull,
+          reason: 'Expected valid frontmatter in skills/${skill.name}/SKILL.md',
+        );
+        final diskBody = match!.group(2)!.replaceAll('\r\n', '\n').trim();
+        expect(
+          skill.markdownBody,
+          equals(diskBody),
+          reason:
+              'Catalog markdownBody for ${skill.name} must match trimmed SKILL.md body on disk',
         );
       }
     });
@@ -163,7 +178,7 @@ void main() {
       final renderedArgs =
           sampleSkill.render({'param1': 'value1', 'param2': 42});
       expect(renderedArgs, contains(sampleSkill.markdownBody));
-      expect(renderedArgs, contains('## Active Invocation Context'));
+      expect(renderedArgs, contains('\n\n## Active Invocation Context\n'));
       expect(renderedArgs, contains('- **param1**: `value1`'));
       expect(renderedArgs, contains('- **param2**: `42`'));
 

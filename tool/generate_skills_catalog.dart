@@ -94,7 +94,9 @@ void main() {
   buffer.writeln('    }');
   buffer.writeln();
   buffer.writeln('    final buffer = StringBuffer(markdownBody);');
-  buffer.writeln(r"    buffer.writeln('\n## Active Invocation Context');");
+  buffer.writeln('    buffer.writeln();');
+  buffer.writeln('    buffer.writeln();');
+  buffer.writeln("    buffer.writeln('## Active Invocation Context');");
   buffer.writeln('    for (final entry in activeEntries) {');
   buffer.writeln(
       r"      buffer.writeln('- **${entry.key}**: `${entry.value}`');");
@@ -115,9 +117,8 @@ void main() {
         RegExp(r'^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$')
             .firstMatch(content);
     if (frontmatterMatch == null) {
-      stderr
-          .writeln('Warning: Could not parse frontmatter in ${skillFile.path}');
-      continue;
+      stderr.writeln('Error: Could not parse frontmatter in ${skillFile.path}');
+      exit(1);
     }
 
     final frontmatterRaw = frontmatterMatch.group(1)!;
@@ -128,12 +129,17 @@ void main() {
     String description = '';
 
     for (final line in frontmatterRaw.replaceAll('\r\n', '\n').split('\n')) {
-      final trimmed = line.trim();
-      if (trimmed.startsWith('name:')) {
-        name = _stripYamlQuotes(trimmed.substring(5).trim());
-      } else if (trimmed.startsWith('description:')) {
-        description = _stripYamlQuotes(trimmed.substring(12).trim());
+      if (line.startsWith('name:')) {
+        name = _stripYamlQuotes(line.substring(5).trim());
+      } else if (line.startsWith('description:')) {
+        description = _stripYamlQuotes(line.substring(12).trim());
       }
+    }
+
+    if (name.isEmpty || description.isEmpty) {
+      stderr.writeln(
+          'Error: Missing or empty name/description in ${skillFile.path}');
+      exit(1);
     }
 
     final id =
@@ -151,7 +157,7 @@ void main() {
     buffer.writeln("    name: '$name',");
     buffer.writeln("    title: '$title',");
     buffer.writeln("    description: '$escapedDescription',");
-    buffer.writeln("    markdownBody: '''\n\n$escapedBody''',");
+    buffer.writeln("    markdownBody: '''\n$escapedBody''',");
     buffer.writeln('  ),');
   }
 
@@ -188,7 +194,16 @@ String _escapeSingleQuoted(String value) => value
     .replaceAll("'", r"\'")
     .replaceAll(r'$', r'\$');
 
-String _escapeTripleQuoted(String value) => value
-    .replaceAll(r'\', r'\\')
-    .replaceAll(r'$', r'\$')
-    .replaceAll("'''", r"\'\'\'");
+String _escapeTripleQuoted(String value) {
+  final escaped = value
+      .replaceAll(r'\', r'\\')
+      .replaceAll(r'$', r'\$')
+      .replaceAll("'''", r"\'\'\'");
+  if (!escaped.endsWith("'")) return escaped;
+  var backslashes = 0;
+  for (var i = escaped.length - 2; i >= 0 && escaped[i] == r'\'; i--) {
+    backslashes++;
+  }
+  if (backslashes.isOdd) return escaped;
+  return "${escaped.substring(0, escaped.length - 1)}\\'";
+}
