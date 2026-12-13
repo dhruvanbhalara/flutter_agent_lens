@@ -52,8 +52,7 @@ base mixin RebuildTrackingSupport
                   'Number of top rebuilding widgets to list (default: 30).',
             ),
             'exclude_flutter_widgets': BooleanSchema(
-              description:
-                  'Whether to exclude built-in Flutter/SDK widgets (default: true).',
+              description: 'Whether to exclude built-in Flutter/SDK widgets (default: true).',
             ),
             'full': fullSchema(),
           },
@@ -250,8 +249,7 @@ base mixin RebuildTrackingSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Already tracking rebuilds. Call the `rebuild_tracking` tool with action: `stop` first.',
+            text: 'Already tracking rebuilds. Call the `rebuild_tracking` tool with action: `stop` first.',
           ),
         ],
         isError: true,
@@ -297,8 +295,7 @@ base mixin RebuildTrackingSupport
     return CallToolResult(
       content: [
         TextContent(
-          text:
-              'Rebuild tracking started. Interact with the app now, then call the `rebuild_tracking` tool with action: `stop` to see the report.',
+          text: 'Rebuild tracking started. Interact with the app now, then call the `rebuild_tracking` tool with action: `stop` to see the report.',
         ),
       ],
     );
@@ -311,8 +308,7 @@ base mixin RebuildTrackingSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Not tracking rebuilds. Call the `rebuild_tracking` tool with action: `start` first.',
+            text: 'Not tracking rebuilds. Call the `rebuild_tracking` tool with action: `start` first.',
           ),
         ],
         isError: true,

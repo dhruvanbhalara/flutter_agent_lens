@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 /// Represents a running Flutter or Dart application discovered on the local machine.
 final class DiscoveredApp {
   /// Creates a new [DiscoveredApp] instance.
-  const DiscoveredApp({
+  const new({
     required this.serviceUri,
     required this.projectName,
     required this.configPath,
@@ -57,7 +57,7 @@ class PortDiscovery {
   final ProcessRunner processRunner;
 
   /// Creates a new [PortDiscovery] instance.
-  const PortDiscovery({this.processRunner = const DefaultProcessRunner()});
+  const new({this.processRunner = const DefaultProcessRunner()});
 
   static final RegExp _vmUriPattern = RegExp(r'--vm-service-uri=(http://\S+)');
   static final RegExp _pidPattern = RegExp(r'^\S+\s+(\d+)');

@@ -9,7 +9,7 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 
 base class NetworkDetailsMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, NetworkCaptureSupport {
-  NetworkDetailsMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       );
@@ -26,10 +26,8 @@ class FakeVmServiceForRequestDetails extends vm_service.VmService {
   final Map<String, dynamic> requestDetailsResponse;
   final bool supportExtension;
 
-  FakeVmServiceForRequestDetails(
-    this.requestDetailsResponse, {
-    this.supportExtension = true,
-  }) : super(const Stream<dynamic>.empty(), (msg) {});
+  new(this.requestDetailsResponse, {this.supportExtension = true})
+    : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<void> get onDone => _onDoneCompleter.future;

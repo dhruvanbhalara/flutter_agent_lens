@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dart_mcp/server.dart';
 import 'package:flutter_agent_lens/src/constants/mcp_limits.dart';
 import 'package:flutter_agent_lens/src/enums/mcp_tool.dart';
@@ -10,7 +11,7 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 
 base class DebuggerMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, DebuggerSupport {
-  DebuggerMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       );
@@ -25,7 +26,7 @@ base class DebuggerMock extends MCPServer
 class FakeVmServiceForDebugger extends vm_service.VmService {
   int? lastLimitRequested;
 
-  FakeVmServiceForDebugger() : super(const Stream<dynamic>.empty(), (msg) {});
+  new() : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<vm_service.Stack> getStack(

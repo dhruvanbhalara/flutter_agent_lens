@@ -14,8 +14,7 @@ base mixin UriResolutionSupport
     registerTool(
       Tool(
         name: McpTool.resolveUri.name,
-        description:
-            'Resolve package URIs to local file paths, or local file paths to package URIs.',
+        description: 'Resolve package URIs to local file paths, or local file paths to package URIs.',
         inputSchema: ObjectSchema(
           properties: {
             'uris': ListSchema(
@@ -23,8 +22,7 @@ base mixin UriResolutionSupport
               description: 'List of URIs or file paths to resolve.',
             ),
             'direction': StringSchema(
-              description:
-                  'Direction of resolution: "to_local" (default, package URI -> file path) or "to_package" (file path -> package URI).',
+              description: 'Direction of resolution: "to_local" (default, package URI -> file path) or "to_package" (file path -> package URI).',
             ),
           },
           required: ['uris'],
@@ -74,8 +72,7 @@ base mixin UriResolutionSupport
           return CallToolResult(
             content: [
               TextContent(
-                text:
-                    'Invalid argument: "uris" must be a non-empty list of strings.',
+                text: 'Invalid argument: "uris" must be a non-empty list of strings.',
               ),
             ],
             isError: true,
@@ -94,8 +91,7 @@ base mixin UriResolutionSupport
           return CallToolResult(
             content: [
               TextContent(
-                text:
-                    'Invalid argument: "uris" list does not contain any valid paths.',
+                text: 'Invalid argument: "uris" list does not contain any valid paths.',
               ),
             ],
             isError: true,

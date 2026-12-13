@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:dart_mcp/server.dart';
 import 'package:flutter_agent_lens/src/enums/mcp_tool.dart';
 import 'package:flutter_agent_lens/src/enums/network_sort_by.dart';
@@ -35,8 +36,7 @@ base mixin NetworkCaptureSupport
         inputSchema: ObjectSchema(
           properties: {
             'action': StringSchema(
-              description:
-                  'Action to perform: start, stop, get_profile, watch, get_request_details.',
+              description: 'Action to perform: start, stop, get_profile, watch, get_request_details.',
             ),
             'requestId': StringSchema(
               description:
@@ -47,16 +47,13 @@ base mixin NetworkCaptureSupport
             ),
             'duration_seconds': durationSchema(defaultValue: 5.0),
             'slow_threshold_ms': IntegerSchema(
-              description:
-                  'Threshold in milliseconds to flag slow requests for watch action (default: 500).',
+              description: 'Threshold in milliseconds to flag slow requests for watch action (default: 500).',
             ),
             'include_details': BooleanSchema(
-              description:
-                  'Whether to include full request/response headers, cookies, and bodies for returned requests (default: false).',
+              description: 'Whether to include full request/response headers, cookies, and bodies for returned requests (default: false).',
             ),
             'includeRawResponse': BooleanSchema(
-              description:
-                  'Whether to include the raw JSON-RPC response in structured data.',
+              description: 'Whether to include the raw JSON-RPC response in structured data.',
             ),
             'limit': limitSchema(defaultValue: 30),
             'full': fullSchema(),
@@ -285,8 +282,7 @@ base mixin NetworkCaptureSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Already capturing network traffic. Call the `network` tool with action: `stop` first.',
+            text: 'Already capturing network traffic. Call the `network` tool with action: `stop` first.',
           ),
         ],
         isError: true,
@@ -327,8 +323,7 @@ base mixin NetworkCaptureSupport
     return CallToolResult(
       content: [
         TextContent(
-          text:
-              'Network capture started. Use the app to trigger API calls, then call the `network` tool with action: `stop` to see the results.',
+          text: 'Network capture started. Use the app to trigger API calls, then call the `network` tool with action: `stop` to see the results.',
         ),
       ],
     );
@@ -340,8 +335,7 @@ base mixin NetworkCaptureSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Not capturing network traffic. Call the `network` tool with action: `start` first.',
+            text: 'Not capturing network traffic. Call the `network` tool with action: `start` first.',
           ),
         ],
         isError: true,
@@ -830,8 +824,7 @@ base mixin NetworkCaptureSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Already statefully capturing network traffic. Call network action `stop` first.',
+            text: 'Already statefully capturing network traffic. Call network action `stop` first.',
           ),
         ],
         isError: true,
@@ -1051,7 +1044,7 @@ base mixin NetworkCaptureSupport
 }
 
 class _NetworkTrafficSummary {
-  _NetworkTrafficSummary(this.requests) {
+  new(this.requests) {
     for (final r in requests) {
       final responseData = r['response'] as Map<String, dynamic>?;
       final error = r['error']?.toString();

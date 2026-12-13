@@ -39,7 +39,7 @@ enum FlutterDebugFlag {
     'profileRenderObjectLayouts',
   );
 
-  const FlutterDebugFlag(this.flagName, this.extensionSuffix);
+  new(this.flagName, this.extensionSuffix);
 
   /// The friendly flag name used in tool inputs.
   final String flagName;

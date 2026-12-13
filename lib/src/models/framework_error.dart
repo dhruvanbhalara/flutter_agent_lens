@@ -1,7 +1,7 @@
 /// Structured representation of a Flutter framework error ('Flutter.Error' extension event).
 final class FlutterFrameworkError {
   /// Creates a new [FlutterFrameworkError] container.
-  const FlutterFrameworkError({
+  const new({
     required this.errorDescription,
     required this.timestamp,
     this.library,
@@ -10,10 +10,7 @@ final class FlutterFrameworkError {
   });
 
   /// Parses a [FlutterFrameworkError] from extension event payload data.
-  factory FlutterFrameworkError.fromExtensionData(
-    Map<String, dynamic> data, {
-    int? eventTimestamp,
-  }) {
+  factory fromExtensionData(Map<String, dynamic> data, {int? eventTimestamp}) {
     final rawDesc =
         data['renderedErrorText'] ??
         data['description'] ??

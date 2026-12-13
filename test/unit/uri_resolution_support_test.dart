@@ -11,7 +11,7 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 
 base class UriResolutionMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, UriResolutionSupport {
-  UriResolutionMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       );
@@ -30,8 +30,7 @@ class FakeVmServiceForUriResolution extends vm_service.VmService {
   List<String?>? urisToReturn;
   bool shouldThrow = false;
 
-  FakeVmServiceForUriResolution()
-    : super(const Stream<dynamic>.empty(), (msg) {});
+  new() : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<vm_service.UriList> lookupResolvedPackageUris(
@@ -315,38 +314,35 @@ void main() {
       );
     });
 
-    test(
-      'normalizes Windows backslash paths to forward slash file URIs in to_package',
-      () async {
-        fakeVm.urisToReturn = [
-          'package:my_app/main.dart',
-          'package:my_app/src/widget.dart',
-        ];
+    test('normalizes Windows backslash paths to forward slash file URIs in to_package', () async {
+      fakeVm.urisToReturn = [
+        'package:my_app/main.dart',
+        'package:my_app/src/widget.dart',
+      ];
 
-        final result = await mock.callTool(
-          CallToolRequest(
-            name: McpTool.resolveUri.name,
-            arguments: const {
-              'uris': [
-                r'C:\Users\dev\my_app\lib\main.dart',
-                r'lib\src\widget.dart',
-              ],
-              'direction': 'to_package',
-            },
-          ),
-        );
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: McpTool.resolveUri.name,
+          arguments: const {
+            'uris': [
+              r'C:\Users\dev\my_app\lib\main.dart',
+              r'lib\src\widget.dart',
+            ],
+            'direction': 'to_package',
+          },
+        ),
+      );
 
-        expect(result.isError, isNot(isTrue));
-        expect(fakeVm.lastMethodCalled, equals('lookupPackageUris'));
-        expect(
-          fakeVm.lastUris,
-          equals([
-            'file:///C:/Users/dev/my_app/lib/main.dart',
-            'lib/src/widget.dart',
-          ]),
-        );
-      },
-    );
+      expect(result.isError, isNot(isTrue));
+      expect(fakeVm.lastMethodCalled, equals('lookupPackageUris'));
+      expect(
+        fakeVm.lastUris,
+        equals([
+          'file:///C:/Users/dev/my_app/lib/main.dart',
+          'lib/src/widget.dart',
+        ]),
+      );
+    });
 
     test('handles whitespace and trims URIs', () async {
       fakeVm.urisToReturn = ['package:my_app/main.dart'];

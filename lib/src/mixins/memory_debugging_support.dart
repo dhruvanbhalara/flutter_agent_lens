@@ -59,13 +59,11 @@ base mixin MemoryDebuggingSupport
             ),
             'after': StringSchema(description: 'After snapshot (for compare).'),
             'forceGC': BooleanSchema(
-              description:
-                  'Force GC before action (default: false for get_snapshot, true for diff_allocations).',
+              description: 'Force GC before action (default: false for get_snapshot, true for diff_allocations).',
             ),
             'topN': IntegerSchema(description: 'Top N classes (default: 20).'),
             'class_name': StringSchema(
-              description:
-                  'Name of the class to inspect (required for audit_leak, e.g. _MyHomePageState).',
+              description: 'Name of the class to inspect (required for audit_leak, e.g. _MyHomePageState).',
             ),
             'limit': limitSchema(defaultValue: 100),
             'duration_seconds': durationSchema(),
@@ -74,16 +72,13 @@ base mixin MemoryDebuggingSupport
                   'Optional expression to execute during diff_allocations.',
             ),
             'object_id': StringSchema(
-              description:
-                  'The VM ID of the object to trace (required for get_referrers).',
+              description: 'The VM ID of the object to trace (required for get_referrers).',
             ),
             'includeRawResponse': BooleanSchema(
-              description:
-                  'Whether to include the raw response in structured data (for get_referrers).',
+              description: 'Whether to include the raw response in structured data (for get_referrers).',
             ),
             'filter_zero_deltas': BooleanSchema(
-              description:
-                  'Whether to filter out zero-delta classes (for diff_allocations).',
+              description: 'Whether to filter out zero-delta classes (for diff_allocations).',
             ),
             'full': fullSchema(),
           },
@@ -784,9 +779,13 @@ base mixin MemoryDebuggingSupport
 
     final lines = ['Saved snapshots:', ''];
     memorySnapshots.forEach((name, snap) {
-      final timeStr = DateTime.fromMillisecondsSinceEpoch(
-        snap.timestamp,
-      ).toLocal().toString().split(' ').last.split('.').first;
+      final timeStr = DateTime.fromMillisecondsSinceEpoch(snap.timestamp)
+          .toLocal()
+          .toString()
+          .split(' ')
+          .last
+          .split('.')
+          .first;
       lines.add('- "$name" - ${formatBytes(snap.heapUsage)} heap, $timeStr');
     });
 
@@ -1220,9 +1219,13 @@ base mixin MemoryDebuggingSupport
       ..writeln('| :--- | :--- | :--- | :--- | :--- | :--- |');
 
     for (final s in samples) {
-      final timeStr = DateTime.fromMillisecondsSinceEpoch(
-        s.timestamp,
-      ).toLocal().toString().split(' ').last.split('.').first;
+      final timeStr = DateTime.fromMillisecondsSinceEpoch(s.timestamp)
+          .toLocal()
+          .toString()
+          .split(' ')
+          .last
+          .split('.')
+          .first;
       text.writeln(
         '| $timeStr | ${formatBytes(s.heapUsed)} | ${formatBytes(s.heapCapacity)} | ${formatBytes(s.externalUsage)} | ${formatBytes(s.rss)} | ${s.gcEventsInInterval} |',
       );

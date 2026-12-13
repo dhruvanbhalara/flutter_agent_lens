@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 base class VmConnectionSupportMock extends MCPServer
     with ToolsSupport, VmConnectionSupport {
-  VmConnectionSupportMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       );
@@ -115,46 +115,40 @@ void main() {
       expect((res.structuredContent!['items']! as List).length, equals(10));
     });
 
-    test(
-      'serializeDualFormat respects full: true bypass via req and full parameter',
-      () {
-        final bigList = List.generate(50, (i) => 'item_$i');
-        final longBody = 'x' * 10000;
+    test('serializeDualFormat respects full: true bypass via req and full parameter', () {
+      final bigList = List.generate(50, (i) => 'item_$i');
+      final longBody = 'x' * 10000;
 
-        // Via full: true
-        final resExplicit = mock.serializeDualFormat(
-          title: 'Summary',
-          markdownBody: longBody,
-          structuredData: {'items': bigList},
-          full: true,
-          maxTextLength: 1000,
-          maxListItems: 10,
-        );
-        final textExplicit = (resExplicit.content.first as TextContent).text;
-        expect(textExplicit, isNot(contains('[TRUNCATED')));
-        expect(
-          (resExplicit.structuredContent!['items']! as List).length,
-          equals(50),
-        );
+      // Via full: true
+      final resExplicit = mock.serializeDualFormat(
+        title: 'Summary',
+        markdownBody: longBody,
+        structuredData: {'items': bigList},
+        full: true,
+        maxTextLength: 1000,
+        maxListItems: 10,
+      );
+      final textExplicit = (resExplicit.content.first as TextContent).text;
+      expect(textExplicit, isNot(contains('[TRUNCATED')));
+      expect(
+        (resExplicit.structuredContent!['items']! as List).length,
+        equals(50),
+      );
 
-        // Via req with full: true
-        final req = CallToolRequest(name: 'test', arguments: {'full': true});
-        final resReq = mock.serializeDualFormat(
-          title: 'Summary',
-          markdownBody: longBody,
-          structuredData: {'items': bigList},
-          req: req,
-          maxTextLength: 1000,
-          maxListItems: 10,
-        );
-        final textReq = (resReq.content.first as TextContent).text;
-        expect(textReq, isNot(contains('[TRUNCATED')));
-        expect(
-          (resReq.structuredContent!['items']! as List).length,
-          equals(50),
-        );
-      },
-    );
+      // Via req with full: true
+      final req = CallToolRequest(name: 'test', arguments: {'full': true});
+      final resReq = mock.serializeDualFormat(
+        title: 'Summary',
+        markdownBody: longBody,
+        structuredData: {'items': bigList},
+        req: req,
+        maxTextLength: 1000,
+        maxListItems: 10,
+      );
+      final textReq = (resReq.content.first as TextContent).text;
+      expect(textReq, isNot(contains('[TRUNCATED')));
+      expect((resReq.structuredContent!['items']! as List).length, equals(50));
+    });
   });
 
   group('ConnectionSupport Edge Cases', () {
@@ -266,7 +260,7 @@ base class ConnectionSupportEdgeMock extends MCPServer
         VmConnectionSupport,
         ConsoleLoggingSupport,
         ConnectionSupport {
-  ConnectionSupportEdgeMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       );

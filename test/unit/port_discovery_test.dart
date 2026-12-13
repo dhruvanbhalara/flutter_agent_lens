@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 class MockProcessRunner implements ProcessRunner {
   final ProcessResult Function(String executable, List<String> arguments) onRun;
 
-  const MockProcessRunner(this.onRun);
+  const new(this.onRun);
 
   @override
   Future<ProcessResult> run(
@@ -129,8 +129,7 @@ void main() {
       'PowerShell scan on Windows successfully parses running DDS processes',
       () async {
         final mockJson = jsonEncode({
-          'CommandLine':
-              'flutter run --vm-service-uri=http://127.0.0.1:8181/auth_token/ development-service',
+          'CommandLine': 'flutter run --vm-service-uri=http://127.0.0.1:8181/auth_token/ development-service',
           'ProcessId': 456,
           'WorkingDirectory': r'C:\Users\User\projects\my_flutter_app',
         });

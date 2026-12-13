@@ -1,14 +1,10 @@
 /// Represents the allocations and byte counts of a single Dart/Flutter class.
 final class ClassAllocation {
   /// Creates a new [ClassAllocation] data container.
-  const ClassAllocation({
-    required this.name,
-    required this.instances,
-    required this.bytes,
-  });
+  const new({required this.name, required this.instances, required this.bytes});
 
   /// Factory constructor to parse a [ClassAllocation] from a Map.
-  factory ClassAllocation.fromMap(Map<String, dynamic> map) {
+  factory fromMap(Map<String, dynamic> map) {
     return ClassAllocation(
       name: map['name'] as String? ?? '',
       instances: (map['instances'] as num?)?.toInt() ?? 0,
@@ -51,7 +47,7 @@ final class ClassAllocation {
 /// Represents a captured heap allocation state at a point in time.
 final class MemorySnapshot {
   /// Creates a new [MemorySnapshot] container.
-  const MemorySnapshot({
+  const new({
     required this.name,
     required this.timestamp,
     required this.heapUsage,
@@ -61,7 +57,7 @@ final class MemorySnapshot {
   });
 
   /// Factory constructor to parse a [MemorySnapshot] from a Map.
-  factory MemorySnapshot.fromMap(Map<String, dynamic> map) {
+  factory fromMap(Map<String, dynamic> map) {
     final topClassesList = map['topClasses'] as List<dynamic>? ?? const [];
     return MemorySnapshot(
       name: map['name'] as String? ?? '',
@@ -146,7 +142,7 @@ final class MemorySnapshot {
 /// Represents a single point-in-time memory sample for timeline recording.
 final class MemoryTimelineSample {
   /// Creates a new [MemoryTimelineSample] instance.
-  const MemoryTimelineSample({
+  const new({
     required this.timestamp,
     required this.heapUsed,
     required this.heapCapacity,
@@ -156,7 +152,7 @@ final class MemoryTimelineSample {
   });
 
   /// Factory constructor to parse a [MemoryTimelineSample] from a Map.
-  factory MemoryTimelineSample.fromMap(Map<String, dynamic> map) {
+  factory fromMap(Map<String, dynamic> map) {
     return MemoryTimelineSample(
       timestamp: (map['timestamp'] as num?)?.toInt() ?? 0,
       heapUsed: (map['heap_used'] as num?)?.toInt() ?? 0,

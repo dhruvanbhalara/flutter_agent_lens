@@ -19,8 +19,7 @@ base mixin ScrollGestureSupport
         inputSchema: ObjectSchema(
           properties: {
             'scroll_controller_expression': StringSchema(
-              description:
-                  'Dart expression that evaluates to the ScrollController (e.g., PrimaryScrollController.of(primaryFocus!.context)).',
+              description: 'Dart expression that evaluates to the ScrollController (e.g., PrimaryScrollController.of(primaryFocus!.context)).',
             ),
             'offset': NumberSchema(
               description: 'Pixel offset to scroll to (default: 500.0).',

@@ -31,7 +31,7 @@ abstract interface class ProcessRunner {
 /// Default implementation of [ProcessRunner] using [Process.run].
 final class DefaultProcessRunner implements ProcessRunner {
   /// Creates a new [DefaultProcessRunner] instance.
-  const DefaultProcessRunner();
+  const new();
 
   @override
   Future<ProcessResult> run(

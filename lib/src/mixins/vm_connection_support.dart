@@ -88,8 +88,7 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
   /// Returns a schema definition for tools supporting full data bypass.
   BooleanSchema fullSchema() {
     return BooleanSchema(
-      description:
-          'When true, returns the complete untruncated output (bypasses default token-saving limits).',
+      description: 'When true, returns the complete untruncated output (bypasses default token-saving limits).',
     );
   }
 

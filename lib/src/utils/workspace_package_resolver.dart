@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 /// Parses and caches package configurations from .dart_tool/package_config.json.
 class WorkspacePackageResolver {
   /// Creates a resolver for the given [workspaceRoot] directory.
-  WorkspacePackageResolver(this.workspaceRoot);
+  new(this.workspaceRoot);
 
   /// Absolute path to the workspace root directory.
   final String workspaceRoot;

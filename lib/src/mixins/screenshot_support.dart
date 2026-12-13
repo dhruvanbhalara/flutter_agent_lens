@@ -24,28 +24,22 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
         inputSchema: ObjectSchema(
           properties: {
             'action': StringSchema(
-              description:
-                  'The screenshot action to perform: take, capture_baseline, compare.',
+              description: 'The screenshot action to perform: take, capture_baseline, compare.',
             ),
             'baseline_name': StringSchema(
-              description:
-                  'The filename prefix for the baseline screenshot (required for capture_baseline and compare).',
+              description: 'The filename prefix for the baseline screenshot (required for capture_baseline and compare).',
             ),
             'threshold': NumberSchema(
-              description:
-                  'The similarity pass threshold from 0.0 to 1.0 (default: 0.98, for compare).',
+              description: 'The similarity pass threshold from 0.0 to 1.0 (default: 0.98, for compare).',
             ),
             'screenshot_type': StringSchema(
-              description:
-                  'The format/method to capture (device = native screenshot, skia = Skia Picture via VM service; default: device).',
+              description: 'The format/method to capture (device = native screenshot, skia = Skia Picture via VM service; default: device).',
             ),
             'device_id': StringSchema(
-              description:
-                  'Target device ID or name if multiple devices are connected (prefixes allowed).',
+              description: 'Target device ID or name if multiple devices are connected (prefixes allowed).',
             ),
             'output_path': StringSchema(
-              description:
-                  'Optional destination file path (only applicable for action: take).',
+              description: 'Optional destination file path (only applicable for action: take).',
             ),
             'full': fullSchema(),
           },
@@ -84,8 +78,7 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Workspace root is not configured. Run connect first to set it.',
+            text: 'Workspace root is not configured. Run connect first to set it.',
           ),
         ],
         isError: true,
@@ -97,8 +90,7 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Invalid baseline_name: Only alphanumeric characters, underscores, and hyphens are allowed.',
+            text: 'Invalid baseline_name: Only alphanumeric characters, underscores, and hyphens are allowed.',
           ),
         ],
         isError: true,
@@ -212,8 +204,7 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
         return CallToolResult(
           content: [
             TextContent(
-              text:
-                  'Failed to decode screenshots. Ensure the captured files are valid PNGs.',
+              text: 'Failed to decode screenshots. Ensure the captured files are valid PNGs.',
             ),
           ],
           isError: true,

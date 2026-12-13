@@ -424,34 +424,31 @@ void main() {
       },
     );
 
-    test(
-      'memory explain_memory_breakdown handles raster cache extension failure gracefully',
-      () async {
-        server.vmService = fakeVmService;
-        server.isolateId = 'isolate_1';
-        server.vmServiceUri = 'ws://127.0.0.1:8181/auth_token/ws';
+    test('memory explain_memory_breakdown handles raster cache extension failure gracefully', () async {
+      server.vmService = fakeVmService;
+      server.isolateId = 'isolate_1';
+      server.vmServiceUri = 'ws://127.0.0.1:8181/auth_token/ws';
 
-        fakeVmService.customServiceExtensionError = (method) {
-          if (method == 'ext.ui.window.getSkiaEstimateRasterCacheMemory') {
-            return RPCError('callServiceExtension', -32601, 'Method not found');
-          }
-          return null;
-        };
+      fakeVmService.customServiceExtensionError = (method) {
+        if (method == 'ext.ui.window.getSkiaEstimateRasterCacheMemory') {
+          return RPCError('callServiceExtension', -32601, 'Method not found');
+        }
+        return null;
+      };
 
-        final result = await server.callTool(
-          CallToolRequest(
-            name: McpTool.memory.name,
-            arguments: const {'action': 'explain_memory_breakdown'},
-          ),
-        );
+      final result = await server.callTool(
+        CallToolRequest(
+          name: McpTool.memory.name,
+          arguments: const {'action': 'explain_memory_breakdown'},
+        ),
+      );
 
-        expect(result.isError, isNot(isTrue));
-        final text = (result.content.first as TextContent).text;
-        expect(text, contains('Raster Cache**: N/A'));
+      expect(result.isError, isNot(isTrue));
+      final text = (result.content.first as TextContent).text;
+      expect(text, contains('Raster Cache**: N/A'));
 
-        fakeVmService.customServiceExtensionError = null;
-      },
-    );
+      fakeVmService.customServiceExtensionError = null;
+    });
 
     test('profiling get_cpu scans execution hotspots', () async {
       server.vmService = fakeVmService;
@@ -589,69 +586,66 @@ void main() {
       expect(restartResult.isError, isNot(isTrue));
     });
 
-    test(
-      'set_response_format switches formatting format for widget get_tree',
-      () async {
-        server.vmService = fakeVmService;
-        server.isolateId = 'isolate_1';
-        server.vmServiceUri = 'ws://127.0.0.1:8181/auth_token/ws';
+    test('set_response_format switches formatting format for widget get_tree', () async {
+      server.vmService = fakeVmService;
+      server.isolateId = 'isolate_1';
+      server.vmServiceUri = 'ws://127.0.0.1:8181/auth_token/ws';
 
-        fakeVmService
-            .serviceExtensionResponses['ext.flutter.inspector.getRootWidgetSummaryTree'] = {
-          'result': {
-            'description': 'Container',
-            'widgetRuntimeType': 'Container',
-            'createdByLocalProject': true,
-            'creationLocation': {
-              'file': 'file:///Users/User/projects/my_app/lib/main.dart',
-              'line': 50,
-              'column': 12,
-            },
-            'hasChildren': false,
-            'children': <dynamic>[],
+      fakeVmService
+          .serviceExtensionResponses['ext.flutter.inspector.getRootWidgetSummaryTree'] = {
+        'result': {
+          'description': 'Container',
+          'widgetRuntimeType': 'Container',
+          'createdByLocalProject': true,
+          'creationLocation': {
+            'file': 'file:///Users/User/projects/my_app/lib/main.dart',
+            'line': 50,
+            'column': 12,
           },
-        };
+          'hasChildren': false,
+          'children': <dynamic>[],
+        },
+      };
 
-        // 1. Set format to json
-        final setJsonResult = await server.callTool(
-          CallToolRequest(
-            name: McpTool.setResponseFormat.name,
-            arguments: const {'format': 'json'},
-          ),
-        );
-        expect(setJsonResult.isError, isNot(isTrue));
+      // 1. Set format to json
+      final setJsonResult = await server.callTool(
+        CallToolRequest(
+          name: McpTool.setResponseFormat.name,
+          arguments: const {'format': 'json'},
+        ),
+      );
+      expect(setJsonResult.isError, isNot(isTrue));
 
-        final jsonTreeResult = await server.callTool(
-          CallToolRequest(
-            name: McpTool.widget.name,
-            arguments: const {'action': 'get_tree', 'maxDepth': 2},
-          ),
-        );
-        expect(jsonTreeResult.isError, isNot(isTrue));
-        final jsonText = (jsonTreeResult.content.first as TextContent).text;
-        expect(jsonText.trim(), startsWith('```json'));
+      final jsonTreeResult = await server.callTool(
+        CallToolRequest(
+          name: McpTool.widget.name,
+          arguments: const {'action': 'get_tree', 'maxDepth': 2},
+        ),
+      );
+      expect(jsonTreeResult.isError, isNot(isTrue));
+      final jsonText = (jsonTreeResult.content.first as TextContent).text;
+      expect(jsonText.trim(), startsWith('```json'));
 
-        // 2. Set format to markdown
-        final setMdResult = await server.callTool(
-          CallToolRequest(
-            name: McpTool.setResponseFormat.name,
-            arguments: const {'format': 'markdown'},
-          ),
-        );
-        expect(setMdResult.isError, isNot(isTrue));
+      // 2. Set format to markdown
+      final setMdResult = await server.callTool(
+        CallToolRequest(
+          name: McpTool.setResponseFormat.name,
+          arguments: const {'format': 'markdown'},
+        ),
+      );
+      expect(setMdResult.isError, isNot(isTrue));
 
-        final mdTreeResult = await server.callTool(
-          CallToolRequest(
-            name: McpTool.widget.name,
-            arguments: const {'action': 'get_tree', 'maxDepth': 2},
-          ),
-        );
-        expect(mdTreeResult.isError, isNot(isTrue));
-        final mdText = (mdTreeResult.content.first as TextContent).text;
-        expect(mdText.trim(), isNot(startsWith('```json')));
-        expect(mdText, contains('Widget Tree'));
-      },
-    );
+      final mdTreeResult = await server.callTool(
+        CallToolRequest(
+          name: McpTool.widget.name,
+          arguments: const {'action': 'get_tree', 'maxDepth': 2},
+        ),
+      );
+      expect(mdTreeResult.isError, isNot(isTrue));
+      final mdText = (mdTreeResult.content.first as TextContent).text;
+      expect(mdText.trim(), isNot(startsWith('```json')));
+      expect(mdText, contains('Widget Tree'));
+    });
 
     test(
       'widget get_tree when VM Service is not connected returns error',
@@ -671,61 +665,55 @@ void main() {
       },
     );
 
-    test(
-      'widget get_tree when inspector extension is not registered returns error',
-      () async {
-        server.vmService = fakeVmService;
-        server.isolateId = 'isolate_1';
-        fakeVmService.customServiceExtensionError = (method) {
-          if (method.startsWith('ext.flutter.inspector')) {
-            return RPCError('callServiceExtension', -32601, 'Method not found');
-          }
-          return null;
-        };
+    test('widget get_tree when inspector extension is not registered returns error', () async {
+      server.vmService = fakeVmService;
+      server.isolateId = 'isolate_1';
+      fakeVmService.customServiceExtensionError = (method) {
+        if (method.startsWith('ext.flutter.inspector')) {
+          return RPCError('callServiceExtension', -32601, 'Method not found');
+        }
+        return null;
+      };
 
-        final result = await server.callTool(
-          CallToolRequest(
-            name: McpTool.widget.name,
-            arguments: const {'action': 'get_tree'},
-          ),
-        );
-        expect(result.isError, isTrue);
-        expect(
-          (result.content.first as TextContent).text,
-          contains('(-32601) Method not found'),
-        );
-      },
-    );
+      final result = await server.callTool(
+        CallToolRequest(
+          name: McpTool.widget.name,
+          arguments: const {'action': 'get_tree'},
+        ),
+      );
+      expect(result.isError, isTrue);
+      expect(
+        (result.content.first as TextContent).text,
+        contains('(-32601) Method not found'),
+      );
+    });
 
-    test(
-      'widget get_tree when inspector extension throws internal RPC error returns error',
-      () async {
-        server.vmService = fakeVmService;
-        server.isolateId = 'isolate_1';
-        fakeVmService.customServiceExtensionError = (method) {
-          if (method.startsWith('ext.flutter.inspector')) {
-            return RPCError(
-              'callServiceExtension',
-              -32000,
-              'Internal inspector error',
-            );
-          }
-          return null;
-        };
+    test('widget get_tree when inspector extension throws internal RPC error returns error', () async {
+      server.vmService = fakeVmService;
+      server.isolateId = 'isolate_1';
+      fakeVmService.customServiceExtensionError = (method) {
+        if (method.startsWith('ext.flutter.inspector')) {
+          return RPCError(
+            'callServiceExtension',
+            -32000,
+            'Internal inspector error',
+          );
+        }
+        return null;
+      };
 
-        final result = await server.callTool(
-          CallToolRequest(
-            name: McpTool.widget.name,
-            arguments: const {'action': 'get_tree'},
-          ),
-        );
-        expect(result.isError, isTrue);
-        expect(
-          (result.content.first as TextContent).text,
-          contains('(-32000) Internal inspector error'),
-        );
-      },
-    );
+      final result = await server.callTool(
+        CallToolRequest(
+          name: McpTool.widget.name,
+          arguments: const {'action': 'get_tree'},
+        ),
+      );
+      expect(result.isError, isTrue);
+      expect(
+        (result.content.first as TextContent).text,
+        contains('(-32000) Internal inspector error'),
+      );
+    });
 
     test('widget with unknown action returns error', () async {
       server.vmService = fakeVmService;
@@ -1044,8 +1032,7 @@ void main() {
         () async {
           final mockResponse = {
             'currentUrl': '/profile',
-            'staticRouteTree':
-                'Full paths for routes:\n  ├─ /home (HomeScreen)\n  └─ /profile (ProfileScreen)',
+            'staticRouteTree': 'Full paths for routes:\n  ├─ /home (HomeScreen)\n  └─ /profile (ProfileScreen)',
             'navigators': [
               {
                 'id': 1,
@@ -1182,66 +1169,60 @@ void main() {
         expect(result.isError, isTrue);
       });
 
-      test(
-        'get_navigation_stack handles evaluation results with truncated valueAsString',
-        () async {
-          final mockResponse = {
-            'currentUrl': '/home',
-            'navigators': [
-              {
-                'id': 1,
-                'parentId': null,
-                'parentRouteHash': null,
-                'total': 1,
-                'routes': [
-                  {
-                    'name': '/',
-                    'screenName': 'HomeScreen',
-                    'type': 'MaterialPageRoute',
-                    'settingsType': 'RouteSettings',
-                    'hash': 123,
-                    'isCurrent': true,
-                    'isFirst': true,
-                  },
-                ],
-              },
-            ],
-          };
+      test('get_navigation_stack handles evaluation results with truncated valueAsString', () async {
+        final mockResponse = {
+          'currentUrl': '/home',
+          'navigators': [
+            {
+              'id': 1,
+              'parentId': null,
+              'parentRouteHash': null,
+              'total': 1,
+              'routes': [
+                {
+                  'name': '/',
+                  'screenName': 'HomeScreen',
+                  'type': 'MaterialPageRoute',
+                  'settingsType': 'RouteSettings',
+                  'hash': 123,
+                  'isCurrent': true,
+                  'isFirst': true,
+                },
+              ],
+            },
+          ],
+        };
 
-          navFakeVm.evaluateResult = jsonEncode(mockResponse);
-          navFakeVm.isTruncated = true;
+        navFakeVm.evaluateResult = jsonEncode(mockResponse);
+        navFakeVm.isTruncated = true;
 
-          final result = await server.callTool(
-            CallToolRequest(
-              name: McpTool.getNavigationStack.name,
-              arguments: const {},
-            ),
-          );
+        final result = await server.callTool(
+          CallToolRequest(
+            name: McpTool.getNavigationStack.name,
+            arguments: const {},
+          ),
+        );
 
-          expect(result.isError, isNot(isTrue));
-          final text = (result.content.first as TextContent).text;
-          expect(text, contains('Current URL: /home'));
-          expect(text, contains('Navigator [root] (1 routes)'));
-        },
-      );
+        expect(result.isError, isNot(isTrue));
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('Current URL: /home'));
+        expect(text, contains('Navigator [root] (1 routes)'));
+      });
 
-      test(
-        'get_navigation_stack returns error if evaluation result is not InstanceRef',
-        () async {
-          navFakeVm.returnInvalidEvalType = true;
+      test('get_navigation_stack returns error if evaluation result is not InstanceRef', () async {
+        navFakeVm.returnInvalidEvalType = true;
 
-          final result = await server.callTool(
-            CallToolRequest(
-              name: McpTool.getNavigationStack.name,
-              arguments: const {},
-            ),
-          );
+        final result = await server.callTool(
+          CallToolRequest(
+            name: McpTool.getNavigationStack.name,
+            arguments: const {},
+          ),
+        );
 
-          expect(result.isError, isTrue);
-          final text = (result.content.first as TextContent).text;
-          expect(text, contains('Evaluation failed. Unexpected result type:'));
-        },
-      );
+        expect(result.isError, isTrue);
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('Evaluation failed. Unexpected result type:'));
+      });
 
       test(
         'get_navigation_stack handles nested navigators and formats properly',

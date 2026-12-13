@@ -10,7 +10,7 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 
 base class DebugFlagMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, DebugFlagSupport {
-  DebugFlagMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       );
@@ -31,7 +31,7 @@ class FakeVmServiceForDebugFlags extends vm_service.VmService {
   ];
   bool throwRpcError = false;
 
-  FakeVmServiceForDebugFlags() : super(const Stream<dynamic>.empty(), (msg) {});
+  new() : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<vm_service.Isolate> getIsolate(
@@ -190,25 +190,22 @@ void main() {
       },
     );
 
-    test(
-      'toggle_package_widgets when workspaceRoot is not configured returns error',
-      () async {
-        mock.workspaceRoot = null;
-        final result = await mock.callTool(
-          CallToolRequest(
-            name: 'debug_flag',
-            arguments: const {
-              'action': 'toggle_package_widgets',
-              'enabled': true,
-            },
-          ),
-        );
+    test('toggle_package_widgets when workspaceRoot is not configured returns error', () async {
+      mock.workspaceRoot = null;
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'debug_flag',
+          arguments: const {
+            'action': 'toggle_package_widgets',
+            'enabled': true,
+          },
+        ),
+      );
 
-        expect(result.isError, isTrue);
-        final text = (result.content.first as TextContent).text;
-        expect(text, contains('Workspace root is not configured'));
-      },
-    );
+      expect(result.isError, isTrue);
+      final text = (result.content.first as TextContent).text;
+      expect(text, contains('Workspace root is not configured'));
+    });
 
     test('unknown debug flag action returns error', () async {
       final result = await mock.callTool(
@@ -223,23 +220,20 @@ void main() {
       expect(text, contains('Unknown debug flag action'));
     });
 
-    test(
-      'list_extensions returns registered service extensions from mockExtensionRPCs',
-      () async {
-        final result = await mock.callTool(
-          CallToolRequest(
-            name: 'debug_flag',
-            arguments: const {'action': 'list_extensions'},
-          ),
-        );
+    test('list_extensions returns registered service extensions from mockExtensionRPCs', () async {
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'debug_flag',
+          arguments: const {'action': 'list_extensions'},
+        ),
+      );
 
-        expect(result.isError, isNot(isTrue));
-        final text = (result.content.first as TextContent).text;
-        expect(text, contains('Registered Service Extensions (2)'));
-        expect(text, contains('- `ext.flutter.debugPaint`'));
-        expect(text, contains('- `ext.flutter.inspector.show`'));
-      },
-    );
+      expect(result.isError, isNot(isTrue));
+      final text = (result.content.first as TextContent).text;
+      expect(text, contains('Registered Service Extensions (2)'));
+      expect(text, contains('- `ext.flutter.debugPaint`'));
+      expect(text, contains('- `ext.flutter.inspector.show`'));
+    });
 
     test('list_extensions returns json format when requested', () async {
       mock.responseFormat = 'json';
@@ -392,31 +386,28 @@ void main() {
       },
     );
 
-    test(
-      'call_extension passes extension_name and params to vmService and returns response',
-      () async {
-        final result = await mock.callTool(
-          CallToolRequest(
-            name: 'debug_flag',
-            arguments: const {
-              'action': 'call_extension',
-              'extension_name': 'ext.flutter.debugPaint',
-              'params': {'enabled': 'true'},
-            },
-          ),
-        );
+    test('call_extension passes extension_name and params to vmService and returns response', () async {
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'debug_flag',
+          arguments: const {
+            'action': 'call_extension',
+            'extension_name': 'ext.flutter.debugPaint',
+            'params': {'enabled': 'true'},
+          },
+        ),
+      );
 
-        expect(result.isError, isNot(isTrue));
-        expect(fakeVm.lastExtensionCalled, equals('ext.flutter.debugPaint'));
-        expect(fakeVm.lastArgs?['enabled'], equals('true'));
-        final text = (result.content.first as TextContent).text;
-        expect(
-          text,
-          contains('Service Extension Result: `ext.flutter.debugPaint`'),
-        );
-        expect(text, contains('"result": "success"'));
-      },
-    );
+      expect(result.isError, isNot(isTrue));
+      expect(fakeVm.lastExtensionCalled, equals('ext.flutter.debugPaint'));
+      expect(fakeVm.lastArgs?['enabled'], equals('true'));
+      final text = (result.content.first as TextContent).text;
+      expect(
+        text,
+        contains('Service Extension Result: `ext.flutter.debugPaint`'),
+      );
+      expect(text, contains('"result": "success"'));
+    });
 
     test('call_extension returns json format when requested', () async {
       mock.responseFormat = 'json';

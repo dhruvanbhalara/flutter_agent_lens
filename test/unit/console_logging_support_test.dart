@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dart_mcp/server.dart';
 import 'package:flutter_agent_lens/src/enums/mcp_tool.dart';
 import 'package:flutter_agent_lens/src/mixins/console_logging_support.dart';
@@ -9,7 +10,7 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 
 base class ConsoleLoggingMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, ConsoleLoggingSupport {
-  ConsoleLoggingMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       );
@@ -26,7 +27,7 @@ class FakeVmServiceForLogging extends vm_service.VmService {
       StreamController<vm_service.Event>.broadcast();
   final List<String> listenedStreams = [];
 
-  FakeVmServiceForLogging() : super(const Stream<dynamic>.empty(), (msg) {});
+  new() : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Stream<vm_service.Event> get onExtensionEvent => _extensionController.stream;
@@ -97,28 +98,25 @@ void main() {
       );
     });
 
-    test(
-      'get_framework_errors action returns buffered errors in markdown and structured formats',
-      () async {
-        fakeVm.emitFlutterError({
-          'renderedErrorText': 'Overflow on right side',
-          'library': 'widgets library',
-        });
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+    test('get_framework_errors action returns buffered errors in markdown and structured formats', () async {
+      fakeVm.emitFlutterError({
+        'renderedErrorText': 'Overflow on right side',
+        'library': 'widgets library',
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 50));
 
-        final result = await mock.callTool(
-          CallToolRequest(
-            name: McpTool.consoleLogs.name,
-            arguments: const {'action': 'get_framework_errors'},
-          ),
-        );
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: McpTool.consoleLogs.name,
+          arguments: const {'action': 'get_framework_errors'},
+        ),
+      );
 
-        expect(result.isError, isNot(isTrue));
-        final text = (result.content.first as TextContent).text;
-        expect(text, contains('Overflow on right side'));
-        expect(text, contains('widgets library'));
-      },
-    );
+      expect(result.isError, isNot(isTrue));
+      final text = (result.content.first as TextContent).text;
+      expect(text, contains('Overflow on right side'));
+      expect(text, contains('widgets library'));
+    });
 
     test(
       'get_framework_errors returns empty notice when buffer is empty',

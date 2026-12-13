@@ -6,7 +6,7 @@ enum TargetPlatform {
   /// iOS OS.
   ios('ios');
 
-  const TargetPlatform(this.value);
+  new(this.value);
 
   /// The raw String representation of the platform.
   final String value;

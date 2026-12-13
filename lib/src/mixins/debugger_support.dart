@@ -59,8 +59,7 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
               description: 'Action to perform: add, remove.',
             ),
             'file_path': StringSchema(
-              description:
-                  'The absolute path or file URI of the target source file (for add).',
+              description: 'The absolute path or file URI of the target source file (for add).',
             ),
             'line': IntegerSchema(
               description: 'The 1-based line number (for add).',
@@ -96,8 +95,7 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
               description: 'The Dart expression to evaluate.',
             ),
             'frame_index': IntegerSchema(
-              description:
-                  'Optional frame index to evaluate the expression in (if the app is paused at a breakpoint).',
+              description: 'Optional frame index to evaluate the expression in (if the app is paused at a breakpoint).',
             ),
             'full': fullSchema(),
           },

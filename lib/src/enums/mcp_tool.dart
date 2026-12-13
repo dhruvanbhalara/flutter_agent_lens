@@ -69,7 +69,7 @@ enum McpTool {
   /// Resolve package or file URIs to absolute local file paths or package URIs.
   resolveUri('resolve_uri');
 
-  const McpTool(this.name, {this.requiresConnection = true});
+  new(this.name, {this.requiresConnection = true});
 
   /// The name of the tool as registered in the MCP server.
   final String name;

@@ -10,8 +10,7 @@ void main() {
         'description': 'RenderFlex overflowed',
         'library': 'rendering library',
         'className': 'FlutterError',
-        'stack':
-            '#0 RenderFlex.performLayout (package:flutter/src/rendering/flex.dart:100:5)',
+        'stack': '#0 RenderFlex.performLayout (package:flutter/src/rendering/flex.dart:100:5)',
       };
       final error = FlutterFrameworkError.fromExtensionData(
         data,

@@ -29,24 +29,19 @@ base mixin WidgetInspectionSupport
                   'The widget action: inspect, toggle_selection, get_tree.',
             ),
             'widgetId': StringSchema(
-              description:
-                  'The unique widget details ID (required for action: inspect).',
+              description: 'The unique widget details ID (required for action: inspect).',
             ),
             'includeRawNode': BooleanSchema(
-              description:
-                  'Whether to include the full raw widget node representation in structured data (default: false, for action: inspect).',
+              description: 'Whether to include the full raw widget node representation in structured data (default: false, for action: inspect).',
             ),
             'enabled': BooleanSchema(
-              description:
-                  'Whether to enable the widget selection overlay (required for action: toggle_selection).',
+              description: 'Whether to enable the widget selection overlay (required for action: toggle_selection).',
             ),
             'maxDepth': IntegerSchema(
-              description:
-                  'Maximum depth of the widget tree to return (default: 8, for action: get_tree).',
+              description: 'Maximum depth of the widget tree to return (default: 8, for action: get_tree).',
             ),
             'projectOnly': BooleanSchema(
-              description:
-                  'If true, only return widgets created by the local project code (default: true, for action: get_tree).',
+              description: 'If true, only return widgets created by the local project code (default: true, for action: get_tree).',
             ),
             'full': fullSchema(),
           },
@@ -766,7 +761,7 @@ base mixin WidgetInspectionSupport
 /// Represents a flattened, simplified widget node from the widget tree.
 final class _FlatWidget {
   /// Creates a new [_FlatWidget] data container.
-  const _FlatWidget({
+  const new({
     required this.type,
     required this.depth,
     required this.isProjectWidget,

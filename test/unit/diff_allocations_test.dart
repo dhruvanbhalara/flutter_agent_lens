@@ -12,7 +12,7 @@ base class MemoryDebuggingMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, MemoryDebuggingSupport {
   final Map<String, Tool> registeredToolsMap = {};
 
-  MemoryDebuggingMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       ) {
@@ -40,7 +40,7 @@ class FakeVmServiceForDiffHeap extends vm_service.VmService {
   final Completer<void> _onDoneCompleter = Completer<void>();
   int _profileCallCount = 0;
 
-  FakeVmServiceForDiffHeap() : super(const Stream<dynamic>.empty(), (msg) {});
+  new() : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<void> get onDone => _onDoneCompleter.future;

@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 /// Maps VM-reported file URIs (such as `package:foo/main.dart` or `file://`) to local absolute paths.
 final class PathResolver {
   /// Creates a new [PathResolver] instance centered around the given [workspaceRoot].
-  PathResolver(this.workspaceRoot);
+  new(this.workspaceRoot);
 
   /// The absolute path of the local Flutter workspace root.
   final String workspaceRoot;

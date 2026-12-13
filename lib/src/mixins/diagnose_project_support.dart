@@ -22,8 +22,7 @@ base mixin DiagnoseProjectSupport
     registerTool(
       Tool(
         name: McpTool.diagnoseProject.name,
-        description:
-            'Run build analysis or validate deep links (details in docs/user_prompt_guide.md).',
+        description: 'Run build analysis or validate deep links (details in docs/user_prompt_guide.md).',
         inputSchema: ObjectSchema(
           properties: {
             'action': StringSchema(
@@ -41,8 +40,7 @@ base mixin DiagnoseProjectSupport
               description: 'Optional path to code-size JSON file.',
             ),
             'platform': StringSchema(
-              description:
-                  'Platform for deep link checks (android, ios; required for action: deep_links).',
+              description: 'Platform for deep link checks (android, ios; required for action: deep_links).',
             ),
             'build_variant': StringSchema(
               description: 'Android build variant (debug, release).',
@@ -86,8 +84,7 @@ base mixin DiagnoseProjectSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Workspace root is not configured. Run connect first to set it.',
+            text: 'Workspace root is not configured. Run connect first to set it.',
           ),
         ],
         isError: true,
@@ -132,8 +129,7 @@ base mixin DiagnoseProjectSupport
         return CallToolResult(
           content: [
             TextContent(
-              text:
-                  'Invalid analysis path: Path traversal or null byte detected.',
+              text: 'Invalid analysis path: Path traversal or null byte detected.',
             ),
           ],
           isError: true,
@@ -150,17 +146,15 @@ base mixin DiagnoseProjectSupport
       final customFile = File(resolvedPath);
       if (customFile.existsSync()) {
         try {
-          final absoluteWorkspaceRoot = Directory(
-            root,
-          ).resolveSymbolicLinksSync();
+          final absoluteWorkspaceRoot = Directory(root)
+              .resolveSymbolicLinksSync();
           final absoluteTargetFile = customFile.resolveSymbolicLinksSync();
           if (!p.isWithin(absoluteWorkspaceRoot, absoluteTargetFile) &&
               absoluteWorkspaceRoot != absoluteTargetFile) {
             return CallToolResult(
               content: [
                 TextContent(
-                  text:
-                      'Access denied: target path is outside the workspace root.',
+                  text: 'Access denied: target path is outside the workspace root.',
                 ),
               ],
               isError: true,
@@ -174,8 +168,7 @@ base mixin DiagnoseProjectSupport
             return CallToolResult(
               content: [
                 TextContent(
-                  text:
-                      'Access denied: target path is outside the workspace root.',
+                  text: 'Access denied: target path is outside the workspace root.',
                 ),
               ],
               isError: true,
@@ -378,8 +371,7 @@ base mixin DiagnoseProjectSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Workspace root is not configured. Run connect first to set it.',
+            text: 'Workspace root is not configured. Run connect first to set it.',
           ),
         ],
         isError: true,

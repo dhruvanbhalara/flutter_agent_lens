@@ -28,7 +28,7 @@ class FakeVmService extends VmService {
   Map<String, String?> mockPackageUris = {};
   Map<String, dynamic> mockTimelineResponse = {};
 
-  FakeVmService() : super(const Stream<dynamic>.empty(), (msg) {});
+  new() : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<void> get onDone => _onDoneCompleter.future;

@@ -9,7 +9,7 @@ enum NetworkSortBy {
   /// Sort requests by response content size.
   size('size');
 
-  const NetworkSortBy(this.value);
+  new(this.value);
 
   /// The raw String identifier of the sort strategy.
   final String value;

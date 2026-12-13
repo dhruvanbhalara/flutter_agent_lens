@@ -35,8 +35,7 @@ base mixin ConnectionSupport
     registerTool(
       Tool(
         name: McpTool.connection.name,
-        description:
-            'Manage VM Service or DTD connections (details in docs/user_prompt_guide.md).',
+        description: 'Manage VM Service or DTD connections (details in docs/user_prompt_guide.md).',
         inputSchema: ObjectSchema(
           properties: {
             'action': StringSchema(
@@ -62,8 +61,7 @@ base mixin ConnectionSupport
     registerTool(
       Tool(
         name: McpTool.discoverApps.name,
-        description:
-            'Discover running Flutter apps (details in docs/user_prompt_guide.md).',
+        description: 'Discover running Flutter apps (details in docs/user_prompt_guide.md).',
         inputSchema: ObjectSchema(
           properties: {
             'autoConnect': BooleanSchema(
@@ -107,8 +105,7 @@ base mixin ConnectionSupport
     registerTool(
       Tool(
         name: McpTool.getActiveLocation.name,
-        description:
-            'Get active editor file path and cursor position when connected via DTD.',
+        description: 'Get active editor file path and cursor position when connected via DTD.',
         inputSchema: emptySchema(),
         annotations: ToolAnnotations(readOnlyHint: true, idempotentHint: false),
       ),
@@ -126,8 +123,7 @@ base mixin ConnectionSupport
         inputSchema: ObjectSchema(
           properties: {
             'includeExtensions': BooleanSchema(
-              description:
-                  'Include the full list of Flutter service extensions (default: false).',
+              description: 'Include the full list of Flutter service extensions (default: false).',
             ),
           },
         ),
@@ -180,8 +176,7 @@ base mixin ConnectionSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Invalid URI scheme. Connection URI must use ws, wss, http, or https.',
+            text: 'Invalid URI scheme. Connection URI must use ws, wss, http, or https.',
           ),
         ],
         isError: true,
@@ -495,8 +490,7 @@ base mixin ConnectionSupport
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Not connected to DTD. Run the `connection` tool with action: `connect_dtd` first.',
+            text: 'Not connected to DTD. Run the `connection` tool with action: `connect_dtd` first.',
           ),
         ],
         isError: true,

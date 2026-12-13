@@ -6,7 +6,7 @@ enum ScreenshotAction {
   /// Compare visual screen with baseline screenshot.
   compare('compare');
 
-  const ScreenshotAction(this.value);
+  new(this.value);
 
   /// The raw String identifier of the action.
   final String value;
@@ -30,7 +30,7 @@ enum ScreenshotType {
   /// Skia Picture representation via VM service.
   skia('skia');
 
-  const ScreenshotType(this.value);
+  new(this.value);
 
   /// The raw String identifier of the screenshot type.
   final String value;

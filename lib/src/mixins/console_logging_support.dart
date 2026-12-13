@@ -58,8 +58,7 @@ base mixin ConsoleLoggingSupport
         inputSchema: ObjectSchema(
           properties: {
             'action': StringSchema(
-              description:
-                  'Action to perform: fetch, watch, get_framework_errors. Default: fetch.',
+              description: 'Action to perform: fetch, watch, get_framework_errors. Default: fetch.',
             ),
             'limit': limitSchema(defaultValue: 50),
             'duration_seconds': durationSchema(defaultValue: 5.0),

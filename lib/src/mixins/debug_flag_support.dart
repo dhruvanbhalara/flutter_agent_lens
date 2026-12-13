@@ -25,27 +25,22 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
         inputSchema: ObjectSchema(
           properties: {
             'action': StringSchema(
-              description:
-                  'The debug flag action: toggle, toggle_package_widgets, list_extensions, call_extension.',
+              description: 'The debug flag action: toggle, toggle_package_widgets, list_extensions, call_extension.',
             ),
             'flag_name': StringSchema(
-              description:
-                  'The name of the Flutter debug flag to change (required for toggle). Supported flags: debugPaintSizeEnabled, debugPaintBaselinesEnabled, repaintRainbow, invertOversizedImages, timeDilation, profilePlatformChannels, profileWidgetBuilds, profileUserWidgetBuilds, profileRenderObjectPaints, profileRenderObjectLayouts.',
+              description: 'The name of the Flutter debug flag to change (required for toggle). Supported flags: debugPaintSizeEnabled, debugPaintBaselinesEnabled, repaintRainbow, invertOversizedImages, timeDilation, profilePlatformChannels, profileWidgetBuilds, profileUserWidgetBuilds, profileRenderObjectPaints, profileRenderObjectLayouts.',
             ),
             'value': StringSchema(
               description: 'The new value to set (required for toggle).',
             ),
             'enabled': BooleanSchema(
-              description:
-                  'Whether to show package widgets (required for toggle_package_widgets).',
+              description: 'Whether to show package widgets (required for toggle_package_widgets).',
             ),
             'extension_name': StringSchema(
-              description:
-                  'The name of the service extension to invoke (required for call_extension, e.g. ext.flutter.debugPaint).',
+              description: 'The name of the service extension to invoke (required for call_extension, e.g. ext.flutter.debugPaint).',
             ),
             'params': ObjectSchema(
-              description:
-                  'Optional map of parameters to pass to the service extension.',
+              description: 'Optional map of parameters to pass to the service extension.',
             ),
           },
           required: ['action'],
@@ -87,8 +82,7 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'Workspace root is not configured. Please reconnect to the app specifying workspace_root.',
+            text: 'Workspace root is not configured. Please reconnect to the app specifying workspace_root.',
           ),
         ],
         isError: true,
@@ -126,8 +120,7 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       return CallToolResult(
         content: [
           TextContent(
-            text:
-                'WidgetInspectorService library not found in target isolate. Make sure the app is running in debug mode.',
+            text: 'WidgetInspectorService library not found in target isolate. Make sure the app is running in debug mode.',
           ),
         ],
         isError: true,

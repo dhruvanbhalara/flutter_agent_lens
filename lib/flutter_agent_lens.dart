@@ -42,7 +42,7 @@ final class FlutterAgentLensServer extends MCPServer
         ConnectionSupport,
         DiagnoseProjectSupport {
   /// Creates a new [FlutterAgentLensServer] instance communicating over the given [channel].
-  FlutterAgentLensServer({required StreamChannel<String> channel})
+  new({required StreamChannel<String> channel})
     : super.fromStreamChannel(
         channel,
         implementation: Implementation(

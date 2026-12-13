@@ -9,7 +9,7 @@ enum ExceptionPauseMode {
   /// Pause only on unhandled exceptions.
   unhandled('Unhandled');
 
-  const ExceptionPauseMode(this.value);
+  new(this.value);
 
   /// The raw String identifier used by the Dart VM Service.
   final String value;

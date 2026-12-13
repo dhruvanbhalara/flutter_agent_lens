@@ -24,7 +24,7 @@ abstract interface class MemoryStatsProvider {
 /// Orchestrates memory timeline recording with drift-compensated sampling.
 final class MemoryTimelineRecorder {
   /// Creates a new [MemoryTimelineRecorder] with the given [statsProvider].
-  MemoryTimelineRecorder(this.statsProvider);
+  new(this.statsProvider);
 
   /// The underlying memory stats provider.
   final MemoryStatsProvider statsProvider;

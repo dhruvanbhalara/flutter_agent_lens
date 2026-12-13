@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 
 base class DiagnoseProjectMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, DiagnoseProjectSupport {
-  DiagnoseProjectMock(super.channel)
+  new(super.channel)
     : super.fromStreamChannel(
         implementation: Implementation(name: 'mock', version: '1.0'),
       );
@@ -100,26 +100,23 @@ void main() {
       },
     );
 
-    test(
-      'bundle_size action when analysis file does not exist returns user-friendly instructions',
-      () async {
-        mock.workspaceRoot = '/non_existent_workspace_root_path_abc';
-        final result = await mock.callTool(
-          CallToolRequest(
-            name: 'diagnose_project',
-            arguments: const {
-              'action': 'bundle_size',
-              'build_target': 'apk',
-              'analysis_path': 'build/app-size-analysis.json',
-            },
-          ),
-        );
+    test('bundle_size action when analysis file does not exist returns user-friendly instructions', () async {
+      mock.workspaceRoot = '/non_existent_workspace_root_path_abc';
+      final result = await mock.callTool(
+        CallToolRequest(
+          name: 'diagnose_project',
+          arguments: const {
+            'action': 'bundle_size',
+            'build_target': 'apk',
+            'analysis_path': 'build/app-size-analysis.json',
+          },
+        ),
+      );
 
-        expect(result.isError, isTrue);
-        final text = (result.content.first as TextContent).text;
-        expect(text, contains('Specified analysis file does not exist'));
-      },
-    );
+      expect(result.isError, isTrue);
+      final text = (result.content.first as TextContent).text;
+      expect(text, contains('Specified analysis file does not exist'));
+    });
 
     test(
       'bundle_size action when build directory does not exist returns error',
@@ -158,32 +155,29 @@ void main() {
       },
     );
 
-    test(
-      'bundle_size action with absolute path outside workspace root rejects input',
-      () async {
-        mock.workspaceRoot = '/some/workspace';
-        final tempFile = await File(
-          p.join(Directory.systemTemp.path, 'outside_analysis.json'),
-        ).create();
-        try {
-          final result = await mock.callTool(
-            CallToolRequest(
-              name: 'diagnose_project',
-              arguments: {
-                'action': 'bundle_size',
-                'analysis_path': tempFile.path,
-              },
-            ),
-          );
+    test('bundle_size action with absolute path outside workspace root rejects input', () async {
+      mock.workspaceRoot = '/some/workspace';
+      final tempFile = await File(
+        p.join(Directory.systemTemp.path, 'outside_analysis.json'),
+      ).create();
+      try {
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: 'diagnose_project',
+            arguments: {
+              'action': 'bundle_size',
+              'analysis_path': tempFile.path,
+            },
+          ),
+        );
 
-          expect(result.isError, isTrue);
-          final text = (result.content.first as TextContent).text;
-          expect(text, contains('Access denied'));
-        } finally {
-          await tempFile.delete();
-        }
-      },
-    );
+        expect(result.isError, isTrue);
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('Access denied'));
+      } finally {
+        await tempFile.delete();
+      }
+    });
 
     test(
       'deep_links action with invalid build_variant rejects input',
