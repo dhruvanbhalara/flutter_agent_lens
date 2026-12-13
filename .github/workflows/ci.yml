@@ -17,6 +17,34 @@ jobs:
       - name: Setup Dart SDK
         uses: dart-lang/setup-dart@v1
         with:
+          sdk: '3.14.3'
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Verify skills and catalog
+        run: ./tool/verify_skills.sh
+
+      - name: Analyze code
+        run: dart analyze --fatal-infos --fatal-warnings
+
+      - name: Run tests
+        run: dart test
+
+  stable-format-check:
+    name: Stable SDK Format & Skills Check
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
           sdk: stable
 
       - name: Install dependencies
@@ -25,16 +53,5 @@ jobs:
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed .
 
-      - name: Verify generated skills catalog is up to date
-        run: |
-          dart run tool/generate_skills_catalog.dart
-          git diff --exit-code lib/src/skills/agent_skills_catalog.dart
-
-      - name: Validate AI package skills
-        run: dart run skills_lint --skills-directory skills/
-
-      - name: Analyze code
-        run: dart analyze --fatal-infos --fatal-warnings
-
-      - name: Run tests
-        run: dart test
+      - name: Verify skills and catalog
+        run: ./tool/verify_skills.sh
