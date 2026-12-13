@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dart_mcp/server.dart';
 import 'package:flutter_agent_lens/src/enums/mcp_tool.dart';
 import 'package:flutter_agent_lens/src/mixins/connection_support.dart';
@@ -5,6 +7,9 @@ import 'package:flutter_agent_lens/src/mixins/console_logging_support.dart';
 import 'package:flutter_agent_lens/src/mixins/vm_connection_support.dart';
 import 'package:stream_channel/stream_channel.dart';
 import 'package:test/test.dart';
+import 'package:vm_service/vm_service.dart';
+
+import '../helpers/test_mocks.dart';
 
 base class VmConnectionSupportMock extends MCPServer
     with ToolsSupport, VmConnectionSupport {
@@ -252,6 +257,254 @@ void main() {
       },
     );
   });
+
+  group('Active Isolate Routing', () {
+    late _IsolateFakeVmService fakeVmService;
+
+    setUp(() {
+      fakeVmService = _IsolateFakeVmService();
+    });
+
+    tearDown(() async {
+      await mock.cleanupStreams();
+      await fakeVmService.close();
+    });
+
+    test('initial state: isolateId matches mainIsolateId', () {
+      mock.isolateId = 'main-isolate';
+      expect(mock.activeIsolateId, isNull);
+      expect(mock.isolateId, equals('main-isolate'));
+    });
+
+    test('setActiveIsolate routes isolateId to selected isolate', () {
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+
+      expect(mock.activeIsolateId, equals('isolate-42'));
+      expect(mock.isolateId, equals('isolate-42'));
+    });
+
+    test('resetActiveIsolate reverts isolateId to mainIsolateId', () {
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+      mock.resetActiveIsolate();
+
+      expect(mock.activeIsolateId, isNull);
+      expect(mock.isolateId, equals('main-isolate'));
+    });
+
+    test('kIsolateExit matching activeIsolateId reverts to mainIsolateId',
+        () async {
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+
+      fakeVmService.emitIsolateEvent(
+        Event(
+          kind: EventKind.kIsolateExit,
+          isolate: IsolateRef(id: 'isolate-42', name: 'worker'),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(mock.activeIsolateId, isNull);
+      expect(mock.isolateId, equals('main-isolate'));
+    });
+
+    test('kIsolateExit for different isolate keeps activeIsolateId', () async {
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+
+      fakeVmService.emitIsolateEvent(
+        Event(
+          kind: EventKind.kIsolateExit,
+          isolate: IsolateRef(id: 'isolate-99', name: 'other'),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(mock.activeIsolateId, equals('isolate-42'));
+      expect(mock.isolateId, equals('isolate-42'));
+    });
+
+    test('refreshIsolateId preserves activeIsolateId when still present',
+        () async {
+      fakeVmService.isolates = [
+        IsolateRef(id: 'main-isolate', name: 'main'),
+        IsolateRef(id: 'isolate-42', name: 'worker'),
+      ];
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+
+      final refreshed = await mock.refreshIsolateId();
+
+      expect(refreshed, isTrue);
+      expect(mock.activeIsolateId, equals('isolate-42'));
+      expect(mock.isolateId, equals('isolate-42'));
+    });
+
+    test('refreshIsolateId clears activeIsolateId when no longer in VM',
+        () async {
+      fakeVmService.isolates = [
+        IsolateRef(id: 'main-isolate', name: 'main'),
+      ];
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+
+      final refreshed = await mock.refreshIsolateId();
+
+      expect(refreshed, isTrue);
+      expect(mock.activeIsolateId, isNull);
+      expect(mock.isolateId, equals('main-isolate'));
+    });
+
+    test('cleanupStreams cancels isolate event subscription and resets active',
+        () async {
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+      expect(fakeVmService.hasIsolateListener, isTrue);
+
+      await mock.cleanupStreams();
+
+      expect(fakeVmService.hasIsolateListener, isFalse);
+      expect(mock.activeIsolateId, isNull);
+      expect(mock.isolateId, equals('main-isolate'));
+    });
+
+    test('setActiveIsolate clears cachedLibraryId only when isolate changes',
+        () {
+      mock.isolateId = 'main-isolate';
+      mock.cachedLibraryId = 'lib-main';
+      mock.cachedPackageName = 'main_app';
+
+      mock.setActiveIsolate('isolate-42');
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
+
+      mock.cachedLibraryId = 'lib-worker';
+      mock.cachedPackageName = 'worker_pkg';
+      mock.setActiveIsolate('isolate-42');
+      expect(mock.cachedLibraryId, equals('lib-worker'));
+      expect(mock.cachedPackageName, equals('worker_pkg'));
+    });
+
+    test(
+        'resetActiveIsolate and set isolateId clear cachedLibraryId and cachedPackageName',
+        () {
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+      mock.cachedLibraryId = 'lib-worker';
+      mock.cachedPackageName = 'worker_pkg';
+
+      mock.resetActiveIsolate();
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
+
+      mock.cachedLibraryId = 'lib-main';
+      mock.cachedPackageName = 'main_app';
+      mock.isolateId = 'main-isolate-2';
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
+    });
+
+    test(
+        'kIsolateExit matching mainIsolateId clears isolateId when VM has no isolates',
+        () async {
+      fakeVmService.isolates = [];
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.cachedLibraryId = 'lib-main';
+      mock.cachedPackageName = 'main_app';
+
+      fakeVmService.emitIsolateEvent(
+        Event(
+          kind: EventKind.kIsolateExit,
+          isolate: IsolateRef(id: 'main-isolate', name: 'main'),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(mock.isolateId, isNull);
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
+    });
+
+    test(
+        'kIsolateExit matching mainIsolateId refreshes to new main isolate when available',
+        () async {
+      fakeVmService.isolates = [
+        IsolateRef(id: 'main-isolate-2', name: 'main'),
+      ];
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.cachedLibraryId = 'lib-main';
+      mock.cachedPackageName = 'main_app';
+
+      fakeVmService.emitIsolateEvent(
+        Event(
+          kind: EventKind.kIsolateExit,
+          isolate: IsolateRef(id: 'main-isolate', name: 'main'),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(mock.isolateId, equals('main-isolate-2'));
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
+    });
+
+    test('swapping vmService directly to a non-null instance resets active',
+        () async {
+      final secondVmService = _IsolateFakeVmService();
+      addTearDown(secondVmService.close);
+
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.setActiveIsolate('isolate-42');
+      mock.cachedLibraryId = 'lib-worker';
+
+      mock.vmService = secondVmService;
+
+      expect(mock.activeIsolateId, isNull);
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.isolateId, equals('main-isolate'));
+    });
+  });
+}
+
+class _IsolateFakeVmService extends FakeVmService {
+  final StreamController<Event> _isolateController =
+      StreamController<Event>.broadcast();
+
+  List<IsolateRef> isolates = [
+    IsolateRef(id: 'main-isolate', name: 'main'),
+  ];
+
+  bool get hasIsolateListener => _isolateController.hasListener;
+
+  @override
+  Stream<Event> get onIsolateEvent => _isolateController.stream;
+
+  void emitIsolateEvent(Event event) {
+    _isolateController.add(event);
+  }
+
+  @override
+  Future<VM> getVM() async {
+    return VM(
+      name: 'FakeVM',
+      operatingSystem: 'android',
+      isolates: isolates,
+    );
+  }
+
+  Future<void> close() async {
+    await _isolateController.close();
+  }
 }
 
 base class ConnectionSupportEdgeMock extends MCPServer

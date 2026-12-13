@@ -17,6 +17,7 @@ AI assistants (such as Claude or Copilot) can inspect, profile, and debug any Fl
 - Validate App Links and Universal Links configurations.
 - Resolve `package:` URIs to local source files for precise navigation.
 - Discover and trigger registered service extension RPCs.
+- List, select, pause, resume, and inspect Dart VM isolates in multi-isolate applications.
 - Drive scroll behaviors and trigger hot reloads.
 
 ---
@@ -71,6 +72,7 @@ This server groups functions into action-based tools to keep the schema footprin
 | Category | Tool | Actions / Subcommands | Description |
 | :--- | :--- | :--- | :--- |
 | **App Info** | `get_app_info` | *N/A* | Get VM version details, isolates, and service extensions. |
+| **Isolates** | `isolate` | `list`, `select`, `pause`, `resume`, `get_info` | List VM isolates, switch the active target isolate, pause or resume isolates, and inspect isolate metadata. |
 | **DTD Integration**| `get_active_location`| *N/A* | Find active editor path and cursor line (requires DTD). |
 | **Memory** | `memory` | `get_snapshot`, `save`, `compare`, `list`, `audit_leak`, `diff_allocations`, `get_referrers`, `force_gc`, `start_gc_stream`, `stop_gc_stream`, `get_memory_timeline`, `watch_gc_pressure`, `explain_memory_breakdown` | Monitor heap, save snapshots, diff allocations, find memory leaks, trigger GC, stream GC events, sample memory timelines, and trace object references. |
 | **Diagnostics** | `profiling` | `start`, `stop`, `get_cpu`, `diagnose_jank` | Track render times, find CPU hotspots, and diagnose UI lag. |
@@ -128,6 +130,7 @@ To keep payloads light, these settings are supported:
 
 - **State Options**:
   - `forceGC` in `memory` (action: `get_snapshot` / `save` / `diff_allocations`): Runs garbage collection before inspection (default: `true`/`false`).
+  - `isolate_id` in `isolate` (action: `select` required; `pause` / `resume` / `get_info` optional): Targets a specific VM isolate ID instead of the active isolate.
 
 ---
 
@@ -164,7 +167,7 @@ dart run skills@ add https://github.com/dhruvanbhalara/flutter_agent_lens --all
 - Ensure your Flutter application is running in debug or profile mode. Release builds disable the VM Service.
 - Check that the port is accessible. If running on physical devices or emulators, you may need to map ports using ADB: `adb reverse tcp:8181 tcp:8181`.
 - If `discover_apps` fails to connect, verify that your application has initialized the Dart Development Service (DDS). You can check by running `discover_apps` with `autoConnect: false` to list active endpoints.
- 
+
 ### Layout File Path Mapping Fails
 - When connecting via `connect`, ensure you provide the absolute path to your local Flutter project directory in the `workspace_root` argument. This allows the path resolver to match package references back to your local files.
 

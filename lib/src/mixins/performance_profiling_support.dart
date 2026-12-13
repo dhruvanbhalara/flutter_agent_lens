@@ -301,8 +301,14 @@ base mixin PerformanceProfilingSupport
   /// Handles triggering hot restart with isolate validation.
   Future<CallToolResult> handleHotRestart(CallToolRequest req) async {
     final service = vmService;
-    final currentIsolateId = isolateId;
-    if (service == null || currentIsolateId == null) return notConnected();
+    if (service == null || isolateId == null) return notConnected();
+
+    resetActiveIsolate();
+    if (isolateId == null) {
+      await refreshIsolateId();
+    }
+    final targetIsolateId = isolateId;
+    if (targetIsolateId == null) return notConnected();
 
     var dtdSuccess = false;
     if (this case final ConnectionSupport dtd
@@ -333,18 +339,18 @@ base mixin PerformanceProfilingSupport
         );
         await service.callMethod(hotRestartMethod);
       } else {
-        final isolate = await service.getIsolate(currentIsolateId);
+        final isolate = await service.getIsolate(targetIsolateId);
         final extensions = isolate.extensionRPCs ?? const <String>[];
 
         if (extensions.contains('ext.flutter.restart')) {
           await service.callServiceExtension(
             'ext.flutter.restart',
-            isolateId: currentIsolateId,
+            isolateId: targetIsolateId,
           );
         } else {
           await service.callServiceExtension(
             'ext.flutter.reassemble',
-            isolateId: currentIsolateId,
+            isolateId: targetIsolateId,
           );
         }
       }
@@ -353,17 +359,7 @@ base mixin PerformanceProfilingSupport
     // Await isolate lifecycle reset
     await Future<void>.delayed(const Duration(milliseconds: 800));
 
-    final vm = await service.getVM();
-    final isolates = vm.isolates ?? const <IsolateRef>[];
-    if (isolates.isNotEmpty) {
-      if (isolates.first.id case final newId?) {
-        isolateId = newId;
-        cachedLibraryId = null;
-        stderr.writeln(
-          '[mcp:hot_restart] Refreshed main isolate ID: $isolateId',
-        );
-      }
-    }
+    await refreshIsolateId();
 
     return CallToolResult(
       content: [
