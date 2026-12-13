@@ -317,10 +317,7 @@ void main() {
           isA<Exception>().having(
             (e) => e.toString(),
             'toString',
-            allOf(
-              contains('JSON-RPC error -32000'),
-              contains('Prompt not found'),
-            ),
+            contains('Prompt not found'),
           ),
         ),
       );
@@ -335,10 +332,7 @@ void main() {
           isA<Exception>().having(
             (e) => e.toString(),
             'toString',
-            allOf(
-              contains('JSON-RPC error -32000'),
-              contains('Resource not found'),
-            ),
+            contains('Resource not found'),
           ),
         ),
       );

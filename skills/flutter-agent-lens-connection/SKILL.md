@@ -1,14 +1,6 @@
 ---
 name: flutter-agent-lens-connection
 description: Discover running Flutter apps, establish Dart VM Service or Dart Tooling Daemon (DTD) connections, inspect VM metadata, and retrieve active IDE cursor positions. Use when connecting to a running Flutter app, discovering VM Service URIs, or checking IDE cursor context.
-metadata:
-  arguments:
-    - name: workspace_root
-      description: Absolute path to the Flutter project root directory on disk.
-      required: false
-    - name: uri
-      description: Optional Dart VM Service WebSocket URI to connect to directly.
-      required: false
 ---
 
 # Connection & App Discovery

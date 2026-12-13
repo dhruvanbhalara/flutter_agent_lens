@@ -28,7 +28,10 @@ void main() {
 
   for (final dir in skillDirs) {
     final skillFile = File(p.join(dir.path, 'SKILL.md'));
-    final content = skillFile.readAsStringSync();
+    var content = skillFile.readAsStringSync();
+    if (content.startsWith('\uFEFF')) {
+      content = content.substring(1);
+    }
 
     final frontmatterMatch =
         RegExp(r'^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$')
@@ -68,7 +71,7 @@ void main() {
       exit(1);
     }
 
-    final arguments = _parseArguments(loaded, skillFile.path);
+    final arguments = _skillPromptArguments[name] ?? const [];
     final id =
         name.replaceFirst('flutter-agent-lens-', '').replaceAll('-', '_');
     final title = id
@@ -153,42 +156,34 @@ void main() {
       'Successfully generated ${outputFile.path} from ${parsedSkills.length} skills in skills/');
 }
 
-List<_ParsedArgument> _parseArguments(YamlMap frontmatter, String filePath) {
-  final Object? metadataNode = frontmatter['metadata'];
-  final Object? rawArgs = frontmatter['arguments'] ??
-      (metadataNode is YamlMap ? metadataNode['arguments'] : null);
-  if (rawArgs == null) return const [];
-
-  if (rawArgs is! YamlList) {
-    stderr.writeln('Error: arguments must be a YAML list in $filePath');
-    exit(1);
-  }
-
-  final parsed = <_ParsedArgument>[];
-  for (final item in rawArgs) {
-    if (item is! YamlMap) {
-      stderr.writeln('Error: each argument must be a YAML map in $filePath');
-      exit(1);
-    }
-    final rawName = item['name'];
-    if (rawName is! String || rawName.trim().isEmpty) {
-      stderr.writeln('Error: argument missing non-empty name in $filePath');
-      exit(1);
-    }
-    final rawDesc = item['description'];
-    final rawRequired = item['required'];
-    parsed.add(
-      _ParsedArgument(
-        name: rawName.trim(),
-        description: rawDesc is String && rawDesc.trim().isNotEmpty
-            ? rawDesc.trim()
-            : null,
-        required: rawRequired is bool ? rawRequired : null,
-      ),
-    );
-  }
-  return parsed;
-}
+/// Prompt argument definitions keyed by canonical skill name.
+///
+/// Kept outside `SKILL.md` frontmatter because the `agentskills.io`
+/// specification restricts `metadata` to `Map<String, String>`.
+const Map<String, List<_ParsedArgument>> _skillPromptArguments = {
+  'flutter-agent-lens-connection': [
+    _ParsedArgument(
+      name: 'workspace_root',
+      description:
+          'Absolute path to the Flutter project root directory on disk.',
+      required: false,
+    ),
+    _ParsedArgument(
+      name: 'uri',
+      description:
+          'Optional Dart VM Service WebSocket URI to connect to directly.',
+      required: false,
+    ),
+  ],
+  'flutter-agent-lens-memory-leak-audit': [
+    _ParsedArgument(
+      name: 'class_name',
+      description:
+          'Optional Dart class name (e.g., MyController or _MyPageState) to audit for retained instances.',
+      required: false,
+    ),
+  ],
+};
 
 class _ParsedSkill {
   final String id;

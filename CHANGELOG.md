@@ -1,7 +1,7 @@
 ## 1.9.0
 
 ### Added
-- Added native MCP Prompts (`PromptsSupport`) and Resources (`ResourcesSupport`) exposing 10 procedural agent skills directly over stdio:
+- Added native MCP Prompts (`PromptsSupport`) and Resources (`ResourcesSupport`) exposing 10 procedural agent skills directly over stdio (including prompt arguments `workspace_root`, `uri` on `flutter-agent-lens-connection` and `class_name` on `flutter-agent-lens-memory-leak-audit`):
   - `flutter-agent-lens-connection`
   - `flutter-agent-lens-project-diagnostics`
   - `flutter-agent-lens-widget-inspection`
