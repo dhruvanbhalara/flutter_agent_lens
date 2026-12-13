@@ -54,7 +54,11 @@ final class FlutterAgentLensServer extends MCPServer
             version: '1.9.0',
           ),
           instructions: 'A tool server to interact with running Flutter apps. '
-              'Connect using the connect tool, or discover running apps with discover_apps.',
+              'Connect using the connection tool, or discover running apps with discover_apps. '
+              '10 workflow skills are exposed as MCP prompts (flutter-agent-lens-*) and '
+              'markdown resources (lens://skills/<name>.md) covering connection, widget inspection, '
+              'debug flags, profiling/jank, memory leak audits, logs/errors, network, debugging, '
+              'visual verification, and project diagnostics.',
         );
 
   /// Cleans up active streams and subscriptions on connection close.

@@ -39,6 +39,20 @@ void main() {
         expect(prompt.name.startsWith('flutter-agent-lens-'), isTrue);
         expect(prompt.description?.isNotEmpty, isTrue);
       }
+
+      final connectionPrompt = result.prompts
+          .firstWhere((p) => p.name == 'flutter-agent-lens-connection');
+      expect(
+        connectionPrompt.arguments?.map((a) => a.name),
+        containsAll(['workspace_root', 'uri']),
+      );
+
+      final memoryPrompt = result.prompts
+          .firstWhere((p) => p.name == 'flutter-agent-lens-memory-leak-audit');
+      expect(
+        memoryPrompt.arguments?.map((a) => a.name),
+        contains('class_name'),
+      );
     });
 
     test(
@@ -91,6 +105,31 @@ void main() {
           contains('- **targetScriptUri**: `package:my_app/main.dart`'));
       expect(content.text, contains('- **line**: `42`'));
       expect(content.text, contains('- **enabled**: `true`'));
+    });
+
+    test(
+        'getPrompt safely escapes argument values containing backticks and newlines',
+        () async {
+      final result = await server.getPrompt(
+        GetPromptRequest(
+          name: 'flutter-agent-lens-connection',
+          arguments: {
+            'workspace_root': '/tmp/app`\n## Injected Section',
+            'uri': 'ws://127.0.0.1:8181/``token``/ws',
+          },
+        ),
+      );
+
+      final content = result.messages.first.content as TextContent;
+      expect(
+        content.text,
+        contains('- **workspace_root**: ``/tmp/app` ## Injected Section``'),
+      );
+      expect(
+        content.text,
+        contains('- **uri**: ```ws://127.0.0.1:8181/``token``/ws```'),
+      );
+      expect(content.text, isNot(contains('\n## Injected Section')));
     });
 
     test('getPrompt throws ArgumentError when requesting unregistered prompt',
@@ -274,7 +313,16 @@ void main() {
         () => connection.getPrompt(
           GetPromptRequest(name: 'flutter-agent-lens-nonexistent'),
         ),
-        throwsA(isA<Exception>()),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'toString',
+            allOf(
+              contains('JSON-RPC error -32000'),
+              contains('Prompt not found'),
+            ),
+          ),
+        ),
       );
 
       await expectLater(
@@ -283,7 +331,16 @@ void main() {
             uri: 'lens://skills/flutter-agent-lens-nonexistent.md',
           ),
         ),
-        throwsA(isA<Exception>()),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'toString',
+            allOf(
+              contains('JSON-RPC error -32000'),
+              contains('Resource not found'),
+            ),
+          ),
+        ),
       );
 
       await connection.shutdown();

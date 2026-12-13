@@ -7,6 +7,7 @@ import 'package:flutter_agent_lens/src/enums/mcp_tool.dart';
 import 'package:flutter_agent_lens/src/skills/agent_skills_catalog.dart';
 import 'package:stream_channel/stream_channel.dart';
 import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
 
 void main() {
   group('Agent Skills Catalog Verification Tests', () {
@@ -122,8 +123,7 @@ void main() {
         toolToSkillsMap[tool] = [];
         for (final skill in agentSkillsCatalog) {
           if (skill.markdownBody.contains('`${tool.name}`') ||
-              skill.markdownBody.contains(tool.name) ||
-              skill.description.contains(tool.name)) {
+              skill.markdownBody.contains('"name": "${tool.name}"')) {
             toolToSkillsMap[tool]!.add(skill.name);
           }
         }
@@ -155,7 +155,7 @@ void main() {
       for (final skill in agentSkillsCatalog) {
         final resource = skill.toResource();
         expect(resource.uri, equals('lens://skills/${skill.name}.md'));
-        expect(resource.name, equals(skill.title));
+        expect(resource.name, equals(skill.name));
         expect(resource.description, equals(skill.description));
         expect(resource.mimeType, equals('text/markdown'));
       }
@@ -187,6 +187,42 @@ void main() {
         sampleSkill.render({'className': null, 'filter': ''}),
         equals(sampleSkill.markdownBody),
       );
+
+      // Values with backticks and newlines cannot break out of inline code spans
+      final renderedUnsafe = sampleSkill.render({
+        'uri': 'ws://host/ws`\n## Injected Heading',
+        'note': '``nested``',
+      });
+      expect(
+        renderedUnsafe,
+        contains('- **uri**: ``ws://host/ws` ## Injected Heading``'),
+      );
+      expect(
+        renderedUnsafe,
+        contains('- **note**: ``` ``nested`` ```'),
+      );
+      expect(renderedUnsafe, isNot(contains('\n## Injected Heading')));
+    });
+
+    test(
+        'pubspec.yaml version matches FlutterAgentLensServer implementation version',
+        () async {
+      final pubspecYaml =
+          loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+      final pubspecVersion = pubspecYaml['version'] as String;
+
+      final controller = StreamChannelController<String>();
+      final server = FlutterAgentLensServer(channel: controller.local);
+      final initResult = await server.initialize(
+        InitializeRequest(
+          protocolVersion: ProtocolVersion.v2024_11_05,
+          capabilities: ClientCapabilities(),
+          clientInfo: Implementation(name: 'version_test', version: '1.0'),
+        ),
+      );
+
+      expect(initResult.serverInfo.version, equals(pubspecVersion));
+      await server.shutdown();
     });
 
     test(

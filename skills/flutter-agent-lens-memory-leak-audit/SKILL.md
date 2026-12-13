@@ -1,6 +1,11 @@
 ---
 name: flutter-agent-lens-memory-leak-audit
 description: Audit Flutter memory leaks, compare allocation differences across screens, trace retaining paths holding dead objects, and monitor GC pressure. Use when investigating memory growth, retained controllers/states, or frequent garbage collection.
+metadata:
+  arguments:
+    - name: class_name
+      description: Optional Dart class name (e.g., MyController or _MyPageState) to audit for retained instances.
+      required: false
 ---
 
 # Memory Leak Auditing & Heap Allocation Diffing
