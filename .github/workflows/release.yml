@@ -46,6 +46,26 @@ jobs:
           echo "Release notes extracted for v${VERSION}"
           cat release_notes.txt
 
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.14.3' # Keep Dart SDK pin in sync with ci.yml
+
+      - name: Install dependencies
+        run: dart pub get --no-example
+
+      - name: Verify skills and catalog
+        run: ./tool/verify_skills.sh
+
+      - name: Analyze code
+        run: dart analyze --fatal-infos --fatal-warnings
+
+      - name: Run tests
+        run: dart test
+
+      - name: Verify publishing eligibility
+        run: dart pub publish --dry-run
+
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,17 +78,6 @@ jobs:
             gh release create "$TAG" --notes-file release_notes.txt --title "$TAG"
             echo "Created new release $TAG"
           fi
-
-      - name: Set up Dart
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Install dependencies
-        run: dart pub get --no-example
-
-      - name: Verify publishing eligibility
-        run: dart pub publish --dry-run
 
       - name: Publish to pub.dev
         run: dart pub publish --force
