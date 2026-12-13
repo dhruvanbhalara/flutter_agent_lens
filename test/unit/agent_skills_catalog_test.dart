@@ -292,5 +292,39 @@ void main() {
       expect(checkedExamples, greaterThan(0));
       await server.shutdown();
     });
+
+    test(
+        'every PromptArgument.name on any skill exists in at least one registered tool inputSchema',
+        () async {
+      final controller = StreamChannelController<String>();
+      final server = FlutterAgentLensServer(channel: controller.local);
+      await server.initialize(
+        InitializeRequest(
+          protocolVersion: ProtocolVersion.v2024_11_05,
+          capabilities: ClientCapabilities(),
+          clientInfo: Implementation(name: 'prompt_args_test', version: '1.0'),
+        ),
+      );
+      server.registerConnectedTools();
+
+      final toolsResult = await server.listTools(ListToolsRequest());
+      final allToolProperties = <String>{
+        for (final tool in toolsResult.tools)
+          ...?tool.inputSchema.properties?.keys,
+      };
+
+      for (final skill in agentSkillsCatalog) {
+        for (final arg in skill.arguments) {
+          expect(
+            allToolProperties,
+            contains(arg.name),
+            reason:
+                'Skill ${skill.name} declares PromptArgument "${arg.name}" which is not in any registered tool inputSchema.properties',
+          );
+        }
+      }
+
+      await server.shutdown();
+    });
   });
 }

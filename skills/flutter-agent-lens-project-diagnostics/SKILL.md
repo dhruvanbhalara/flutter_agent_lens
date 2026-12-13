@@ -5,6 +5,8 @@ description: Run local Flutter project build bundle size analysis, validate plat
 
 # Project Diagnostics & URI Resolution
 
+> **Prerequisite:** `diagnose_project` and `set_response_format` work without a VM connection; `resolve_uri` requires an active connection via `discover_apps` or `connection`.
+
 Follow this workflow to analyze project build assets, test deep link configurations, and map package URIs.
 
 ## Tools Covered

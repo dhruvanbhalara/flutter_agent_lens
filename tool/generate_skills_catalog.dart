@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
-/// Generates `lib/src/skills/agent_skills_catalog.dart` directly from `skills/*/SKILL.md` files.
-/// This ensures Markdown files in `skills/` remain the single source of truth.
+/// Generates `lib/src/skills/agent_skills_catalog.dart` from `skills/*/SKILL.md`
+/// skill content and `_skillPromptArguments` prompt argument definitions.
 void main() {
   final skillsDir = Directory('skills');
   if (!skillsDir.existsSync()) {
@@ -25,6 +25,7 @@ void main() {
   }
 
   final parsedSkills = <_ParsedSkill>[];
+  final parsedSkillNames = <String>{};
 
   for (final dir in skillDirs) {
     final skillFile = File(p.join(dir.path, 'SKILL.md'));
@@ -79,6 +80,7 @@ void main() {
         .map((w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}')
         .join(' ');
 
+    parsedSkillNames.add(name);
     parsedSkills.add(
       _ParsedSkill(
         id: id,
@@ -89,6 +91,15 @@ void main() {
         arguments: arguments,
       ),
     );
+  }
+
+  final orphanArgKeys = _skillPromptArguments.keys
+      .where((k) => !parsedSkillNames.contains(k))
+      .toList();
+  if (orphanArgKeys.isNotEmpty) {
+    stderr.writeln(
+        'Error: _skillPromptArguments references unknown skills: ${orphanArgKeys.join(', ')}');
+    exit(1);
   }
 
   final hasAnyArguments = parsedSkills.any((s) => s.arguments.isNotEmpty);
