@@ -49,13 +49,19 @@ jobs:
       - name: Set up Dart
         uses: dart-lang/setup-dart@v1
         with:
-          sdk: '3.14.3'
+          sdk: '3.14.3' # Keep Dart SDK pin in sync with ci.yml
 
       - name: Install dependencies
         run: dart pub get --no-example
 
       - name: Verify skills and catalog
         run: ./tool/verify_skills.sh
+
+      - name: Analyze code
+        run: dart analyze --fatal-infos --fatal-warnings
+
+      - name: Run tests
+        run: dart test
 
       - name: Verify publishing eligibility
         run: dart pub publish --dry-run
