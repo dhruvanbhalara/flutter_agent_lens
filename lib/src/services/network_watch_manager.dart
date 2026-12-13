@@ -31,8 +31,9 @@ final class NetworkWatchManager {
   Map<String, dynamic> _formatBaseRequest(Map<String, dynamic> reqMap) {
     final startUs = (reqMap['startTime'] as num?)?.toInt();
     final endUs = (reqMap['endTime'] as num?)?.toInt();
-    final durationVal =
-        (startUs != null && endUs != null) ? (endUs - startUs) / 1000.0 : null;
+    final durationVal = (startUs != null && endUs != null)
+        ? (endUs - startUs) / 1000.0
+        : null;
 
     final requestData = reqMap['request'] as Map<String, dynamic>?;
     final responseData = reqMap['response'] as Map<String, dynamic>?;

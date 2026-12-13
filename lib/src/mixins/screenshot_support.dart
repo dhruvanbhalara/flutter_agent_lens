@@ -17,7 +17,8 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
     registerTool(
       Tool(
         name: McpTool.screenshot.name,
-        description: 'Manage application screenshots and visual comparisons. '
+        description:
+            'Manage application screenshots and visual comparisons. '
             'Actions: take (capture a screenshot), capture_baseline (save a reference layout), '
             'compare (perform a pixel-diff against a baseline).',
         inputSchema: ObjectSchema(
@@ -66,11 +67,11 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       'take' => _handleTakeScreenshot(req),
       'capture_baseline' || 'compare' => _handleCompareLayoutScreenshots(req),
       _ => Future.value(
-          CallToolResult(
-            content: [TextContent(text: 'Unknown screenshot action: $action')],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown screenshot action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 
@@ -142,8 +143,8 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
           screenshotType: screenshotType.value,
           deviceId: deviceId,
         );
-        final notice = (screenshotType == ScreenshotType.skia &&
-                actualType == 'device')
+        final notice =
+            (screenshotType == ScreenshotType.skia && actualType == 'device')
             ? '\n(Note: Automatically fell back to native "device" screenshot because Impeller is active and Skia is unsupported)'
             : '';
         return CallToolResult(
@@ -332,12 +333,12 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
         screenshotType: screenshotType.value,
         deviceId: deviceId,
       );
-      final notice = (screenshotType == ScreenshotType.skia &&
-              actualType == 'device')
+      final notice =
+          (screenshotType == ScreenshotType.skia && actualType == 'device')
           ? '\n(Note: Automatically fell back to native "device" screenshot because Impeller is active and Skia is unsupported)'
           : (actualType == 'vm_service')
-              ? '\n(Note: Automatically fell back to VM Service screenshot because CLI capture failed)'
-              : '';
+          ? '\n(Note: Automatically fell back to VM Service screenshot because CLI capture failed)'
+          : '';
       return CallToolResult(
         content: [TextContent(text: 'Screenshot saved to $targetPath$notice')],
       );
@@ -376,7 +377,8 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
           isolateId: isolateId,
         );
         final result = response.json?['result'] as Map<String, dynamic>?;
-        final base64Data = response.json?['screenshot'] as String? ??
+        final base64Data =
+            response.json?['screenshot'] as String? ??
             result?['screenshot'] as String?;
         if (base64Data != null) {
           final bytes = base64Decode(base64Data);
@@ -464,15 +466,15 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
     try {
       final executable = _getFlutterExecutable();
 
-      final result =
-          await Process.run(executable, ['devices', '--machine']).timeout(
-        const Duration(seconds: 15),
-        onTimeout: () {
-          throw TimeoutException(
-            'Flutter devices listing timed out after 15 seconds.',
+      final result = await Process.run(executable, ['devices', '--machine'])
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () {
+              throw TimeoutException(
+                'Flutter devices listing timed out after 15 seconds.',
+              );
+            },
           );
-        },
-      );
 
       if (result.exitCode == 0) {
         final devices = jsonDecode(result.stdout.toString()) as List<dynamic>;
@@ -494,8 +496,10 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
           };
         }
 
-        final matchesList =
-            devices.whereType<Map<String, dynamic>>().where(matches).toList();
+        final matchesList = devices
+            .whereType<Map<String, dynamic>>()
+            .where(matches)
+            .toList();
 
         if (matchesList.isNotEmpty) {
           final emulator = matchesList.firstWhere(

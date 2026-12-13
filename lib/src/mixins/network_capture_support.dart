@@ -26,7 +26,8 @@ base mixin NetworkCaptureSupport
     registerTool(
       Tool(
         name: McpTool.network.name,
-        description: 'Manage HTTP network capture. '
+        description:
+            'Manage HTTP network capture. '
             'Actions: start (begin capture), stop (end and get report), '
             'get_profile (read HTTP request history), '
             'watch (capture and report HTTP traffic over a duration window), '
@@ -74,12 +75,14 @@ base mixin NetworkCaptureSupport
   Map<String, dynamic> _sanitizeRequest(Map<dynamic, dynamic> r) {
     final sanitized = Map<String, dynamic>.from(r);
     if (sanitized['request'] is Map) {
-      sanitized['request'] =
-          Map<String, dynamic>.from(sanitized['request'] as Map);
+      sanitized['request'] = Map<String, dynamic>.from(
+        sanitized['request'] as Map,
+      );
     }
     if (sanitized['response'] is Map) {
-      sanitized['response'] =
-          Map<String, dynamic>.from(sanitized['response'] as Map);
+      sanitized['response'] = Map<String, dynamic>.from(
+        sanitized['response'] as Map,
+      );
     }
     return sanitized;
   }
@@ -170,7 +173,7 @@ base mixin NetworkCaptureSupport
               'Network profiling via the Dart VM Service is not supported on this platform/runtime (e.g., Flutter Web/Wasm).\n\n'
               "Web/Wasm applications execute network calls using the browser's native APIs (fetch/XHR). "
               "Please use your browser's Developer Tools (F12 -> Network tab) to inspect API calls.",
-        )
+        ),
       ],
       isError: true,
     );
@@ -199,7 +202,8 @@ base mixin NetworkCaptureSupport
       md.writeln('No network requests recorded.');
     } else {
       md.writeln(
-          '| ID | Method | URI | Status | Duration | Req Size | Res Size | Start Time |');
+        '| ID | Method | URI | Status | Duration | Req Size | Res Size | Start Time |',
+      );
       md.writeln('| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |');
 
       for (final reqMap in allFetched) {
@@ -231,7 +235,8 @@ base mixin NetworkCaptureSupport
         final displayUri = uri.length > 50 ? '${uri.substring(0, 47)}...' : uri;
 
         md.writeln(
-            '| `$id` | $method | `$displayUri` | `$statusCode` | $durationStr | $reqSize B | $resSize B | $startTimeStr |');
+          '| `$id` | $method | `$displayUri` | `$statusCode` | $durationStr | $reqSize B | $resSize B | $startTimeStr |',
+        );
 
         final reqEntry = <String, dynamic>{
           'id': id,
@@ -246,7 +251,8 @@ base mixin NetworkCaptureSupport
           'start_time': startTimeStr,
         };
 
-        final includeDetails = req.arg<bool>('include_details') ??
+        final includeDetails =
+            req.arg<bool>('include_details') ??
             req.arg<bool>('includeDetails') ??
             false;
         if (includeDetails && id != 'N/A') {
@@ -279,8 +285,9 @@ base mixin NetworkCaptureSupport
       return CallToolResult(
         content: [
           TextContent(
-              text:
-                  'Already capturing network traffic. Call the `network` tool with action: `stop` first.')
+            text:
+                'Already capturing network traffic. Call the `network` tool with action: `stop` first.',
+          ),
         ],
         isError: true,
       );
@@ -322,7 +329,7 @@ base mixin NetworkCaptureSupport
         TextContent(
           text:
               'Network capture started. Use the app to trigger API calls, then call the `network` tool with action: `stop` to see the results.',
-        )
+        ),
       ],
     );
   }
@@ -333,8 +340,9 @@ base mixin NetworkCaptureSupport
       return CallToolResult(
         content: [
           TextContent(
-              text:
-                  'Not capturing network traffic. Call the `network` tool with action: `start` first.')
+            text:
+                'Not capturing network traffic. Call the `network` tool with action: `start` first.',
+          ),
         ],
         isError: true,
       );
@@ -393,11 +401,13 @@ base mixin NetworkCaptureSupport
       });
     } else if (sortBy == NetworkSortBy.size) {
       allRequests.sort((a, b) {
-        final resSizeA = (a['response']
-                as Map<String, dynamic>?)?['contentLength'] as int? ??
+        final resSizeA =
+            (a['response'] as Map<String, dynamic>?)?['contentLength']
+                as int? ??
             0;
-        final resSizeB = (b['response']
-                as Map<String, dynamic>?)?['contentLength'] as int? ??
+        final resSizeB =
+            (b['response'] as Map<String, dynamic>?)?['contentLength']
+                as int? ??
             0;
         return resSizeB.compareTo(resSizeA);
       });
@@ -446,10 +456,10 @@ base mixin NetworkCaptureSupport
       final statusSymbol = switch (reqMap) {
         {'error': final err} when err != null => '[ERROR] $err',
         {'response': {'statusCode': final int code}} => switch (code) {
-            >= 400 => '[ERROR] $code',
-            >= 300 => '[WARN]  $code',
-            _ => '[OK]    $code',
-          },
+          >= 400 => '[ERROR] $code',
+          >= 300 => '[WARN]  $code',
+          _ => '[OK]    $code',
+        },
         _ => '[PENDING]',
       };
 
@@ -458,7 +468,8 @@ base mixin NetworkCaptureSupport
       final displayUri = uri.length > 50 ? '${uri.substring(0, 47)}...' : uri;
 
       output.add(
-          '$statusSymbol $method $durationStr | ${formatBytes(resSize)} | $displayUri');
+        '$statusSymbol $method $durationStr | ${formatBytes(resSize)} | $displayUri',
+      );
 
       final reqEntry = <String, dynamic>{
         'id': id,
@@ -470,7 +481,8 @@ base mixin NetworkCaptureSupport
         'response_size_bytes': resSize,
       };
 
-      final includeDetails = req.arg<bool>('include_details') ??
+      final includeDetails =
+          req.arg<bool>('include_details') ??
           req.arg<bool>('includeDetails') ??
           false;
       if (includeDetails && id != 'N/A') {
@@ -505,20 +517,23 @@ base mixin NetworkCaptureSupport
         final endUs = r['endTime'] as int? ?? 0;
         final dur = (endUs - startUs) / 1000.0;
         output.add(
-            '- SLOW: ${r['method']} ${r['uri']} took ${_NetworkTrafficSummary.formatDuration(dur)}');
+          '- SLOW: ${r['method']} ${r['uri']} took ${_NetworkTrafficSummary.formatDuration(dur)}',
+        );
       }
       for (final r in largeResponses.take(3)) {
         final responseData = r['response'] as Map<String, dynamic>?;
         final len = responseData?['contentLength'] as int? ?? 0;
         output.add(
-            '- LARGE: ${r['method']} ${r['uri']} returned ${formatBytes(len)}');
+          '- LARGE: ${r['method']} ${r['uri']} returned ${formatBytes(len)}',
+        );
       }
       for (final r in summary.failedRequests.take(3)) {
         final error = r['error']?.toString();
         final responseData = r['response'] as Map<String, dynamic>?;
         final statusCode = responseData?['statusCode']?.toString();
         output.add(
-            '- ERROR: ${r['method']} ${r['uri']} - ${error ?? "Status Code $statusCode"}');
+          '- ERROR: ${r['method']} ${r['uri']} - ${error ?? "Status Code $statusCode"}',
+        );
       }
     }
 
@@ -538,7 +553,8 @@ base mixin NetworkCaptureSupport
 
   /// Fetches detailed request and response headers, cookies, and bodies for a request ID.
   Future<Map<String, dynamic>?> _fetchRequestDetailsMap(
-      String requestId) async {
+    String requestId,
+  ) async {
     final vm = vmService;
     final isoId = isolateId;
     if (vm == null || isoId == null) return null;
@@ -578,7 +594,8 @@ base mixin NetworkCaptureSupport
 
   /// Handles the get_request_details tool request.
   Future<CallToolResult> _handleGetHttpRequestDetails(
-      CallToolRequest req) async {
+    CallToolRequest req,
+  ) async {
     final requestId =
         req.arg<String>('requestId') ?? req.arg<String>('request_id');
 
@@ -595,7 +612,8 @@ base mixin NetworkCaptureSupport
     // If requestId is specified, try fetching that specific request via ext.dart.io.getHttpProfileRequest
     if (requestId != null && requestId.isNotEmpty && requestId != 'latest') {
       stderr.writeln(
-          '[mcp:network_details] Fetching request details for ID $requestId...');
+        '[mcp:network_details] Fetching request details for ID $requestId...',
+      );
       try {
         final response = await vm.callServiceExtension(
           'ext.dart.io.getHttpProfileRequest',
@@ -618,7 +636,8 @@ base mixin NetworkCaptureSupport
       if (allRequests.isNotEmpty) {
         if (requestId == null || requestId.isEmpty || requestId == 'latest') {
           stderr.writeln(
-              '[mcp:network_details] Auto-selecting most recent HTTP request...');
+            '[mcp:network_details] Auto-selecting most recent HTTP request...',
+          );
           targetRequest = allRequests.last;
         } else {
           for (final r in allRequests) {
@@ -634,12 +653,9 @@ base mixin NetworkCaptureSupport
     if (targetRequest == null) {
       final msg =
           (requestId == null || requestId.isEmpty || requestId == 'latest')
-              ? 'No HTTP requests recorded in VM profile history.'
-              : 'Request with ID `$requestId` was not found.';
-      return CallToolResult(
-        content: [TextContent(text: msg)],
-        isError: true,
-      );
+          ? 'No HTTP requests recorded in VM profile history.'
+          : 'Request with ID `$requestId` was not found.';
+      return CallToolResult(content: [TextContent(text: msg)], isError: true);
     }
 
     final id = targetRequest['id']?.toString() ?? requestId;
@@ -653,8 +669,9 @@ base mixin NetworkCaptureSupport
 
     final statusCode = resData?['statusCode']?.toString() ?? 'Pending';
     final reasonPhrase = resData?['reasonPhrase']?.toString() ?? '';
-    final statusStr =
-        reasonPhrase.isNotEmpty ? '$statusCode $reasonPhrase' : statusCode;
+    final statusStr = reasonPhrase.isNotEmpty
+        ? '$statusCode $reasonPhrase'
+        : statusCode;
 
     final startUs = targetRequest['startTime'] as int?;
     final endUs = targetRequest['endTime'] as int?;
@@ -729,8 +746,11 @@ base mixin NetworkCaptureSupport
     final isFull = req.isFull;
     final maxBodyLength = req.maxBodyLengthArg() ?? 5000;
 
-    final formattedReqBody = truncateString(formatBody(reqBodyRaw),
-        maxLength: maxBodyLength, full: isFull);
+    final formattedReqBody = truncateString(
+      formatBody(reqBodyRaw),
+      maxLength: maxBodyLength,
+      full: isFull,
+    );
     if (formattedReqBody != 'N/A' && formattedReqBody.isNotEmpty) {
       md.writeln('Request Body:');
       md.writeln(formattedReqBody);
@@ -748,8 +768,11 @@ base mixin NetworkCaptureSupport
       }
     }
 
-    final formattedResBody = truncateString(formatBody(resBodyRaw),
-        maxLength: maxBodyLength, full: isFull);
+    final formattedResBody = truncateString(
+      formatBody(resBodyRaw),
+      maxLength: maxBodyLength,
+      full: isFull,
+    );
     if (formattedResBody != 'N/A' && formattedResBody.isNotEmpty) {
       md.writeln('Response Body:');
       md.writeln(formattedResBody);
@@ -773,16 +796,22 @@ base mixin NetworkCaptureSupport
           'headers': reqHeaders,
           'cookies': reqCookies,
           'body': reqBodyRaw is String
-              ? truncateString(reqBodyRaw,
-                  maxLength: maxBodyLength, full: isFull)
+              ? truncateString(
+                  reqBodyRaw,
+                  maxLength: maxBodyLength,
+                  full: isFull,
+                )
               : reqBodyRaw,
         },
         'response': {
           'headers': resHeaders,
           'cookies': resCookies,
           'body': resBodyRaw is String
-              ? truncateString(resBodyRaw,
-                  maxLength: maxBodyLength, full: isFull)
+              ? truncateString(
+                  resBodyRaw,
+                  maxLength: maxBodyLength,
+                  full: isFull,
+                )
               : resBodyRaw,
         },
       },
@@ -803,7 +832,7 @@ base mixin NetworkCaptureSupport
           TextContent(
             text:
                 'Already statefully capturing network traffic. Call network action `stop` first.',
-          )
+          ),
         ],
         isError: true,
       );
@@ -824,7 +853,7 @@ base mixin NetworkCaptureSupport
     final initialRequests = await _getHttpRequests();
     final initialIds = <String>{
       for (final r in initialRequests)
-        if (r['id'] != null) r['id'].toString()
+        if (r['id'] != null) r['id'].toString(),
     };
 
     try {
@@ -835,7 +864,8 @@ base mixin NetworkCaptureSupport
       );
     } catch (e) {
       stderr.writeln(
-          '[mcp:watch_network] Error enabling HTTP timeline logging: $e');
+        '[mcp:watch_network] Error enabling HTTP timeline logging: $e',
+      );
     }
 
     final samplingResult = await safeSamplingWindow(
@@ -917,10 +947,10 @@ base mixin NetworkCaptureSupport
         final statusSymbol = switch (reqMap) {
           {'error': final err} when err != null => '[ERROR] $err',
           {'response': {'statusCode': final int code}} => switch (code) {
-              >= 400 => '[ERROR] $code',
-              >= 300 => '[WARN]  $code',
-              _ => isSlow ? '[SLOW]  $code' : '[OK]    $code',
-            },
+            >= 400 => '[ERROR] $code',
+            >= 300 => '[WARN]  $code',
+            _ => isSlow ? '[SLOW]  $code' : '[OK]    $code',
+          },
           _ => '[PENDING]',
         };
 
@@ -929,7 +959,8 @@ base mixin NetworkCaptureSupport
         final displayUri = uri.length > 50 ? '${uri.substring(0, 47)}...' : uri;
 
         output.add(
-            '$statusSymbol $method $durationStr | ${formatBytes(resSize)} | $displayUri');
+          '$statusSymbol $method $durationStr | ${formatBytes(resSize)} | $displayUri',
+        );
 
         final reqEntry = <String, dynamic>{
           'id': id,
@@ -945,7 +976,8 @@ base mixin NetworkCaptureSupport
         formattedRequests.add(reqEntry);
       }
 
-      final includeDetails = req.arg<bool>('include_details') ??
+      final includeDetails =
+          req.arg<bool>('include_details') ??
           req.arg<bool>('includeDetails') ??
           false;
       if (includeDetails) {
@@ -970,14 +1002,16 @@ base mixin NetworkCaptureSupport
         final endUs = r['endTime'] as int? ?? 0;
         final dur = (endUs - startUs) / 1000.0;
         output.add(
-            '- SLOW: ${r['method']} ${r['uri']} took ${_NetworkTrafficSummary.formatDuration(dur)} (exceeded threshold of ${slowThresholdMs}ms)');
+          '- SLOW: ${r['method']} ${r['uri']} took ${_NetworkTrafficSummary.formatDuration(dur)} (exceeded threshold of ${slowThresholdMs}ms)',
+        );
       }
       for (final r in summary.failedRequests) {
         final error = r['error']?.toString();
         final responseData = r['response'] as Map<String, dynamic>?;
         final statusCode = responseData?['statusCode']?.toString();
         output.add(
-            '- ERROR: ${r['method']} ${r['uri']} - ${error ?? "Status Code $statusCode"}');
+          '- ERROR: ${r['method']} ${r['uri']} - ${error ?? "Status Code $statusCode"}',
+        );
       }
     }
 
@@ -1007,11 +1041,11 @@ base mixin NetworkCaptureSupport
       'watch' => _handleWatchNetwork(req),
       'get_request_details' => _handleGetHttpRequestDetails(req),
       _ => Future.value(
-          CallToolResult(
-            content: [TextContent(text: 'Unknown network action: $action')],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown network action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 }
@@ -1045,8 +1079,9 @@ class _NetworkTrafficSummary {
     avgDuration = durations.isNotEmpty
         ? durations.reduce((a, b) => a + b) / durations.length
         : 0.0;
-    maxDuration =
-        durations.isNotEmpty ? durations.reduce((a, b) => a > b ? a : b) : 0.0;
+    maxDuration = durations.isNotEmpty
+        ? durations.reduce((a, b) => a > b ? a : b)
+        : 0.0;
   }
 
   final List<Map<String, dynamic>> requests;

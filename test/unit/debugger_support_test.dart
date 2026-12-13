@@ -11,9 +11,9 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 base class DebuggerMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, DebuggerSupport {
   DebuggerMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   @override
   void registerConnectedTools() {}
@@ -40,10 +40,7 @@ class FakeVmServiceForDebugger extends vm_service.VmService {
         frameCount,
         (i) => vm_service.Frame(
           index: i,
-          function: vm_service.FuncRef(
-            name: 'frameFunc$i',
-            id: 'func_$i',
-          ),
+          function: vm_service.FuncRef(name: 'frameFunc$i', id: 'func_$i'),
           location: vm_service.SourceLocation(
             script: vm_service.ScriptRef(
               uri: 'package:app/main.dart',
@@ -76,10 +73,7 @@ void main() {
   group('DebuggerSupport get_call_stack limit tests', () {
     test('defaults limit to 20 frames when limit is unspecified', () async {
       final result = await mock.callTool(
-        CallToolRequest(
-          name: McpTool.getCallStack.name,
-          arguments: const {},
-        ),
+        CallToolRequest(name: McpTool.getCallStack.name, arguments: const {}),
       );
 
       expect(result.isError, isNot(isTrue));

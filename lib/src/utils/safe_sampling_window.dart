@@ -76,9 +76,9 @@ Future<SamplingResult> safeSamplingWindow({
   }
 
   final disconnectSub = vmService.onDone.asStream().listen(
-        (_) => handlePrematureDisconnection(),
-        onError: (_) => handlePrematureDisconnection(),
-      );
+    (_) => handlePrematureDisconnection(),
+    onError: (_) => handlePrematureDisconnection(),
+  );
 
   final result = await completer.future.whenComplete(() {
     timer.cancel();

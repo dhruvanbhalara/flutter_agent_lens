@@ -77,11 +77,11 @@ base mixin WidgetInspectionSupport
       'toggle_selection' => _handleToggleWidgetSelection(req),
       'get_tree' => _handleGetWidgetTree(req),
       _ => Future.value(
-          CallToolResult(
-            content: [TextContent(text: 'Unknown widget action: $action')],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown widget action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 
@@ -114,9 +114,7 @@ base mixin WidgetInspectionSupport
   }
 
   /// Handles the inspect_widget tool request.
-  Future<CallToolResult> _handleInspectLayoutConstraints(
-    CallToolRequest req,
-  ) {
+  Future<CallToolResult> _handleInspectLayoutConstraints(CallToolRequest req) {
     final widgetId = req.requireArg<String>('widgetId');
     stderr.writeln('[mcp:inspect_layout] Inspecting widget: $widgetId');
 
@@ -388,7 +386,8 @@ base mixin WidgetInspectionSupport
     final description = node['description'] as String?;
     final typeStr = node['type'] as String?;
 
-    final widgetName = creationName ??
+    final widgetName =
+        creationName ??
         widgetRuntimeType ??
         description ??
         typeStr ??
@@ -462,15 +461,17 @@ base mixin WidgetInspectionSupport
       final indent = '  ' * w.depth;
       final projectMarker = w.isProjectWidget ? ' *' : '';
       final childInfo = w.childCount > 0 ? ' (${w.childCount} children)' : '';
-      final sourceInfo =
-          w.sourceFile != null ? ' [${w.sourceFile}:${w.sourceLine}]' : '';
+      final sourceInfo = w.sourceFile != null
+          ? ' [${w.sourceFile}:${w.sourceLine}]'
+          : '';
 
       buffer.write('$indent${w.type}$projectMarker$childInfo$sourceInfo');
 
       final props = w.properties;
       if (props != null && props.isNotEmpty) {
-        final propsStr =
-            props.map((p) => '${p['name']}: ${p['value']}').join(', ');
+        final propsStr = props
+            .map((p) => '${p['name']}: ${p['value']}')
+            .join(', ');
         buffer.write(' [$propsStr]');
       }
       buffer.writeln();
@@ -674,15 +675,17 @@ base mixin WidgetInspectionSupport
               .where((n) => n['parentRouteHash'] == routeHash && routeHash != 0)
               .toList();
 
-          final isLastRoute = i == routes.length - 1 &&
+          final isLastRoute =
+              i == routes.length - 1 &&
               children
                   .where((n) => !renderedChildren.contains(n['id'] as int))
                   .isEmpty;
 
           final branch = isLastRoute ? '$indent  └──' : '$indent  ├──';
           final tag = isCurrent ? ' [current]' : (isFirst ? ' [root]' : '');
-          final cleanType =
-              routeType.replaceAll('<dynamic>', '').replaceAll('<void>', '');
+          final cleanType = routeType
+              .replaceAll('<dynamic>', '')
+              .replaceAll('<void>', '');
           final typeStr = (cleanType.isNotEmpty && cleanType != 'Route')
               ? ' ($cleanType)'
               : '';

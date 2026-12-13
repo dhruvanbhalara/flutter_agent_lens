@@ -12,9 +12,9 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 base class UriResolutionMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, UriResolutionSupport {
   UriResolutionMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   @override
   void registerConnectedTools() {}
@@ -31,7 +31,7 @@ class FakeVmServiceForUriResolution extends vm_service.VmService {
   bool shouldThrow = false;
 
   FakeVmServiceForUriResolution()
-      : super(const Stream<dynamic>.empty(), (msg) {});
+    : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<vm_service.UriList> lookupResolvedPackageUris(
@@ -60,11 +60,7 @@ class FakeVmServiceForUriResolution extends vm_service.VmService {
     List<String> uris,
   ) async {
     if (shouldThrow) {
-      throw vm_service.RPCError(
-        'lookupPackageUris',
-        100,
-        'RPC failure',
-      );
+      throw vm_service.RPCError('lookupPackageUris', 100, 'RPC failure');
     }
     lastMethodCalled = 'lookupPackageUris';
     lastIsolateId = isolateId;
@@ -90,17 +86,19 @@ void main() {
   });
 
   group('UriResolutionSupport Unit Tests', () {
-    test('registerUriResolutionTools registers resolve_uri tool with schema',
-        () async {
-      final toolsResult = await mock.listTools(ListToolsRequest());
-      final tool = toolsResult.tools.firstWhere(
-        (t) => t.name == McpTool.resolveUri.name,
-      );
-      expect(tool.name, equals('resolve_uri'));
-      expect(tool.inputSchema.properties, contains('uris'));
-      expect(tool.inputSchema.properties, contains('direction'));
-      expect(tool.inputSchema.required, contains('uris'));
-    });
+    test(
+      'registerUriResolutionTools registers resolve_uri tool with schema',
+      () async {
+        final toolsResult = await mock.listTools(ListToolsRequest());
+        final tool = toolsResult.tools.firstWhere(
+          (t) => t.name == McpTool.resolveUri.name,
+        );
+        expect(tool.name, equals('resolve_uri'));
+        expect(tool.inputSchema.properties, contains('uris'));
+        expect(tool.inputSchema.properties, contains('direction'));
+        expect(tool.inputSchema.required, contains('uris'));
+      },
+    );
 
     test('returns notConnected when vmService is null', () async {
       mock.vmService = null;
@@ -140,10 +138,7 @@ void main() {
 
     test('validates uris argument when missing', () async {
       final result = await mock.callTool(
-        CallToolRequest(
-          name: McpTool.resolveUri.name,
-          arguments: const {},
-        ),
+        CallToolRequest(name: McpTool.resolveUri.name, arguments: const {}),
       );
 
       expect(result.isError, isTrue);
@@ -162,10 +157,7 @@ void main() {
       );
 
       expect(result.isError, isTrue);
-      expect(
-        (result.content.first as TextContent).text,
-        contains('uris'),
-      );
+      expect((result.content.first as TextContent).text, contains('uris'));
     });
 
     test('validates uris argument when contains non-string elements', () async {
@@ -179,10 +171,7 @@ void main() {
       );
 
       expect(result.isError, isTrue);
-      expect(
-        (result.content.first as TextContent).text,
-        contains('uris'),
-      );
+      expect((result.content.first as TextContent).text, contains('uris'));
     });
 
     test('resolves uris to_local by default (package -> file path)', () async {
@@ -195,10 +184,7 @@ void main() {
         CallToolRequest(
           name: McpTool.resolveUri.name,
           arguments: const {
-            'uris': [
-              'package:my_app/main.dart',
-              'package:my_app/src/foo.dart',
-            ],
+            'uris': ['package:my_app/main.dart', 'package:my_app/src/foo.dart'],
           },
         ),
       );
@@ -219,9 +205,7 @@ void main() {
     });
 
     test('resolves uris to_package (file path -> package URI)', () async {
-      fakeVm.urisToReturn = [
-        'package:my_app/main.dart',
-      ];
+      fakeVm.urisToReturn = ['package:my_app/main.dart'];
 
       final result = await mock.callTool(
         CallToolRequest(
@@ -243,37 +227,33 @@ void main() {
       expect(text, contains('package:my_app/main.dart'));
     });
 
-    test('handles unresolved and null entries gracefully in markdown',
-        () async {
-      fakeVm.urisToReturn = [
-        'file:///path/to/my_app/lib/main.dart',
-        null,
-      ];
+    test(
+      'handles unresolved and null entries gracefully in markdown',
+      () async {
+        fakeVm.urisToReturn = ['file:///path/to/my_app/lib/main.dart', null];
 
-      final result = await mock.callTool(
-        CallToolRequest(
-          name: McpTool.resolveUri.name,
-          arguments: const {
-            'uris': [
-              'package:my_app/main.dart',
-              'package:unknown/unknown.dart',
-            ],
-          },
-        ),
-      );
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: McpTool.resolveUri.name,
+            arguments: const {
+              'uris': [
+                'package:my_app/main.dart',
+                'package:unknown/unknown.dart',
+              ],
+            },
+          ),
+        );
 
-      expect(result.isError, isNot(isTrue));
-      final text = (result.content.first as TextContent).text;
-      expect(text, contains('file:///path/to/my_app/lib/main.dart'));
-      expect(text, contains('unresolved'));
-    });
+        expect(result.isError, isNot(isTrue));
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('file:///path/to/my_app/lib/main.dart'));
+        expect(text, contains('unresolved'));
+      },
+    );
 
     test('produces valid JSON response when responseFormat is json', () async {
       mock.responseFormat = 'json';
-      fakeVm.urisToReturn = [
-        'file:///path/to/my_app/lib/main.dart',
-        null,
-      ];
+      fakeVm.urisToReturn = ['file:///path/to/my_app/lib/main.dart', null];
 
       final result = await mock.callTool(
         CallToolRequest(
@@ -302,8 +282,10 @@ void main() {
 
       final text = (result.content.first as TextContent).text;
       expect(text, contains('```json'));
-      final jsonBlock =
-          text.replaceAll('```json', '').replaceAll('```', '').trim();
+      final jsonBlock = text
+          .replaceAll('```json', '')
+          .replaceAll('```', '')
+          .trim();
       final decoded = jsonDecode(jsonBlock) as Map<String, dynamic>;
       final resultsMap = decoded['results'] as Map<String, dynamic>;
       expect(decoded['direction'], equals('to_local'));
@@ -334,36 +316,37 @@ void main() {
     });
 
     test(
-        'normalizes Windows backslash paths to forward slash file URIs in to_package',
-        () async {
-      fakeVm.urisToReturn = [
-        'package:my_app/main.dart',
-        'package:my_app/src/widget.dart',
-      ];
+      'normalizes Windows backslash paths to forward slash file URIs in to_package',
+      () async {
+        fakeVm.urisToReturn = [
+          'package:my_app/main.dart',
+          'package:my_app/src/widget.dart',
+        ];
 
-      final result = await mock.callTool(
-        CallToolRequest(
-          name: McpTool.resolveUri.name,
-          arguments: const {
-            'uris': [
-              r'C:\Users\dev\my_app\lib\main.dart',
-              r'lib\src\widget.dart',
-            ],
-            'direction': 'to_package',
-          },
-        ),
-      );
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: McpTool.resolveUri.name,
+            arguments: const {
+              'uris': [
+                r'C:\Users\dev\my_app\lib\main.dart',
+                r'lib\src\widget.dart',
+              ],
+              'direction': 'to_package',
+            },
+          ),
+        );
 
-      expect(result.isError, isNot(isTrue));
-      expect(fakeVm.lastMethodCalled, equals('lookupPackageUris'));
-      expect(
-        fakeVm.lastUris,
-        equals([
-          'file:///C:/Users/dev/my_app/lib/main.dart',
-          'lib/src/widget.dart',
-        ]),
-      );
-    });
+        expect(result.isError, isNot(isTrue));
+        expect(fakeVm.lastMethodCalled, equals('lookupPackageUris'));
+        expect(
+          fakeVm.lastUris,
+          equals([
+            'file:///C:/Users/dev/my_app/lib/main.dart',
+            'lib/src/widget.dart',
+          ]),
+        );
+      },
+    );
 
     test('handles whitespace and trims URIs', () async {
       fakeVm.urisToReturn = ['package:my_app/main.dart'];

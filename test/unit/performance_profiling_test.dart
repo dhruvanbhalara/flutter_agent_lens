@@ -10,9 +10,9 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 base class PerformanceProfilingMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, PerformanceProfilingSupport {
   PerformanceProfilingMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   @override
   void registerConnectedTools() {}
@@ -27,7 +27,7 @@ class FakeVmServiceForProfiling extends vm_service.VmService {
   bool setFlagsFailedWithRpcError = false;
 
   FakeVmServiceForProfiling(this.responseMap)
-      : super(const Stream<dynamic>.empty(), (msg) {});
+    : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<void> get onDone => _onDoneCompleter.future;

@@ -43,15 +43,16 @@ final class FlutterAgentLensServer extends MCPServer
         DiagnoseProjectSupport {
   /// Creates a new [FlutterAgentLensServer] instance communicating over the given [channel].
   FlutterAgentLensServer({required StreamChannel<String> channel})
-      : super.fromStreamChannel(
-          channel,
-          implementation: Implementation(
-            name: 'flutter_agent_lens',
-            version: '1.8.3',
-          ),
-          instructions: 'A tool server to interact with running Flutter apps. '
-              'Connect using the connect tool, or discover running apps with discover_apps.',
-        );
+    : super.fromStreamChannel(
+        channel,
+        implementation: Implementation(
+          name: 'flutter_agent_lens',
+          version: '1.8.3',
+        ),
+        instructions:
+            'A tool server to interact with running Flutter apps. '
+            'Connect using the connect tool, or discover running apps with discover_apps.',
+      );
 
   /// Cleans up active streams and subscriptions on connection close.
   @override

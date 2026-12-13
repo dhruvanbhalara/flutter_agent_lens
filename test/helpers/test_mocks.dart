@@ -299,10 +299,7 @@ class FakeVmService extends VmService {
   }
 
   @override
-  Future<UriList> lookupPackageUris(
-    String isolateId,
-    List<String> uris,
-  ) async {
+  Future<UriList> lookupPackageUris(String isolateId, List<String> uris) async {
     return UriList(uris: uris.map((u) => mockPackageUris[u]).toList());
   }
 

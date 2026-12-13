@@ -19,22 +19,13 @@ enum FlutterDebugFlag {
   timeDilation('timeDilation', 'timeDilation'),
 
   /// Profile platform channels in the timeline.
-  profilePlatformChannels(
-    'profilePlatformChannels',
-    'profilePlatformChannels',
-  ),
+  profilePlatformChannels('profilePlatformChannels', 'profilePlatformChannels'),
 
   /// Profile widget builds in timeline events.
-  profileWidgetBuilds(
-    'profileWidgetBuilds',
-    'profileWidgetBuilds',
-  ),
+  profileWidgetBuilds('profileWidgetBuilds', 'profileWidgetBuilds'),
 
   /// Profile user widget builds in timeline events.
-  profileUserWidgetBuilds(
-    'profileUserWidgetBuilds',
-    'profileUserWidgetBuilds',
-  ),
+  profileUserWidgetBuilds('profileUserWidgetBuilds', 'profileUserWidgetBuilds'),
 
   /// Profile RenderObject paints in timeline events.
   profileRenderObjectPaints(

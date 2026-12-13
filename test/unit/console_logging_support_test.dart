@@ -10,9 +10,9 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 base class ConsoleLoggingMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, ConsoleLoggingSupport {
   ConsoleLoggingMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   @override
   void registerConnectedTools() {}
@@ -35,7 +35,10 @@ class FakeVmServiceForLogging extends vm_service.VmService {
   Future<vm_service.Success> streamListen(String streamId) async {
     if (listenedStreams.contains(streamId)) {
       throw vm_service.RPCError(
-          'streamListen', 103, 'Stream already subscribed');
+        'streamListen',
+        103,
+        'Stream already subscribed',
+      );
     }
     listenedStreams.add(streamId);
     return vm_service.Success();
@@ -89,48 +92,49 @@ void main() {
         contains('RenderFlex overflowed'),
       );
       expect(
-          mock.frameworkErrorBuffer.first.library, equals('rendering library'));
+        mock.frameworkErrorBuffer.first.library,
+        equals('rendering library'),
+      );
     });
 
     test(
-        'get_framework_errors action returns buffered errors in markdown and structured formats',
-        () async {
-      fakeVm.emitFlutterError({
-        'renderedErrorText': 'Overflow on right side',
-        'library': 'widgets library',
-      });
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      'get_framework_errors action returns buffered errors in markdown and structured formats',
+      () async {
+        fakeVm.emitFlutterError({
+          'renderedErrorText': 'Overflow on right side',
+          'library': 'widgets library',
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      final result = await mock.callTool(
-        CallToolRequest(
-          name: McpTool.consoleLogs.name,
-          arguments: const {
-            'action': 'get_framework_errors',
-          },
-        ),
-      );
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: McpTool.consoleLogs.name,
+            arguments: const {'action': 'get_framework_errors'},
+          ),
+        );
 
-      expect(result.isError, isNot(isTrue));
-      final text = (result.content.first as TextContent).text;
-      expect(text, contains('Overflow on right side'));
-      expect(text, contains('widgets library'));
-    });
+        expect(result.isError, isNot(isTrue));
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('Overflow on right side'));
+        expect(text, contains('widgets library'));
+      },
+    );
 
-    test('get_framework_errors returns empty notice when buffer is empty',
-        () async {
-      final result = await mock.callTool(
-        CallToolRequest(
-          name: McpTool.consoleLogs.name,
-          arguments: const {
-            'action': 'get_framework_errors',
-          },
-        ),
-      );
+    test(
+      'get_framework_errors returns empty notice when buffer is empty',
+      () async {
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: McpTool.consoleLogs.name,
+            arguments: const {'action': 'get_framework_errors'},
+          ),
+        );
 
-      expect(result.isError, isNot(isTrue));
-      final text = (result.content.first as TextContent).text;
-      expect(text, contains('No Flutter framework errors recorded'));
-    });
+        expect(result.isError, isNot(isTrue));
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('No Flutter framework errors recorded'));
+      },
+    );
 
     test('ring buffer limits capacity to 100 items', () async {
       for (var i = 0; i < 110; i++) {
@@ -139,10 +143,14 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect(mock.frameworkErrorBuffer.length, equals(100));
-      expect(mock.frameworkErrorBuffer.first.errorDescription,
-          equals('Error #10'));
-      expect(mock.frameworkErrorBuffer.last.errorDescription,
-          equals('Error #109'));
+      expect(
+        mock.frameworkErrorBuffer.first.errorDescription,
+        equals('Error #10'),
+      );
+      expect(
+        mock.frameworkErrorBuffer.last.errorDescription,
+        equals('Error #109'),
+      );
     });
   });
 }

@@ -145,11 +145,11 @@ base mixin ConnectionSupport
       'connect_dtd' => _handleConnectDtd(req),
       'disconnect' => _handleDisconnect(req),
       _ => Future.value(
-          CallToolResult(
-            content: [TextContent(text: 'Unknown action: $action')],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 
@@ -172,8 +172,8 @@ base mixin ConnectionSupport
       {'uri': final String uri} => uri,
       {'vmServiceUri': final String uri} => uri,
       _ => throw ArgumentError(
-          'Required parameter "uri" or "vmServiceUri" is missing.',
-        ),
+        'Required parameter "uri" or "vmServiceUri" is missing.',
+      ),
     };
     final parsed = Uri.tryParse(rawUri);
     if (parsed == null || !_validSchemes.contains(parsed.scheme)) {
@@ -250,8 +250,9 @@ base mixin ConnectionSupport
           isError: true,
         );
       }
-      final activeIsolates =
-          isolates.where((i) => i.isSystemIsolate != true).toList();
+      final activeIsolates = isolates
+          .where((i) => i.isSystemIsolate != true)
+          .toList();
       if (activeIsolates.isNotEmpty) {
         final id = activeIsolates.first.id;
         if (id == null) {
@@ -310,7 +311,8 @@ base mixin ConnectionSupport
       final currentIsolates = vm.isolates ?? [];
       final String selectedIsolateName;
       if (currentIsolates.isNotEmpty) {
-        selectedIsolateName = currentIsolates
+        selectedIsolateName =
+            currentIsolates
                 .firstWhere(
                   (i) => i.id == isolateId,
                   orElse: () => currentIsolates.first,
@@ -331,7 +333,8 @@ base mixin ConnectionSupport
       return CallToolResult(
         content: [
           TextContent(
-            text: 'Successfully connected to VM Service.\n'
+            text:
+                'Successfully connected to VM Service.\n'
                 '- VM version: ${ver.major}.${ver.minor}\n'
                 '- Main Isolate: $selectedIsolateName ($isolateId)\n'
                 '- Workspace Root configured: ${workspaceRoot ?? "None"}',
@@ -518,7 +521,8 @@ base mixin ConnectionSupport
         return CallToolResult(
           content: [
             TextContent(
-              text: 'No active editor/IDE service is registered in DTD. '
+              text:
+                  'No active editor/IDE service is registered in DTD. '
                   'Ensure your IDE is running and connected to DTD.\n'
                   'Registered services: ${registered.clientServices.map((s) => s.name).join(", ")}',
             ),
@@ -533,7 +537,8 @@ base mixin ConnectionSupport
       return serializeDualFormat(
         req: req,
         title: 'Active Editor Location Report',
-        markdownBody: 'Active editor path and cursor: \n'
+        markdownBody:
+            'Active editor path and cursor: \n'
             '${const JsonEncoder.withIndent("  ").convert(result)}',
         structuredData: result,
       );
@@ -610,8 +615,9 @@ base mixin ConnectionSupport
     }
 
     final extensionRPCs = isolate.extensionRPCs ?? [];
-    final flutterExtensions =
-        extensionRPCs.where((e) => e.startsWith('ext.flutter.')).toList();
+    final flutterExtensions = extensionRPCs
+        .where((e) => e.startsWith('ext.flutter.'))
+        .toList();
     final includeExtensions = req.arg<bool>('includeExtensions') ?? false;
 
     final appInfo = {
@@ -701,7 +707,8 @@ base mixin ConnectionSupport
       return CallToolResult(
         content: [
           TextContent(
-            text: 'No active Flutter applications were discovered. '
+            text:
+                'No active Flutter applications were discovered. '
                 'Please make sure your app is running in debug mode, or connect manually using connect.',
           ),
         ],
@@ -723,10 +730,7 @@ base mixin ConnectionSupport
 
     if (runningApps.length == 1) {
       final app = runningApps.first;
-      final arguments = {
-        'uri': app.serviceUri,
-        if (workspace != null) 'workspace_root': workspace,
-      };
+      final arguments = {'uri': app.serviceUri, 'workspace_root': ?workspace};
 
       final connectReq = CallToolRequest(name: 'connect', arguments: arguments);
 
@@ -747,7 +751,8 @@ base mixin ConnectionSupport
       return CallToolResult(
         content: [
           TextContent(
-            text: 'Successfully discovered and connected to application:\n'
+            text:
+                'Successfully discovered and connected to application:\n'
                 '- Project Name: ${app.projectName}\n'
                 '- Service URI: ${app.serviceUri}\n'
                 '- Workspace Root: ${workspace ?? "None"}',

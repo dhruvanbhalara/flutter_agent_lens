@@ -50,7 +50,8 @@ base mixin ConsoleLoggingSupport
     registerTool(
       Tool(
         name: McpTool.consoleLogs.name,
-        description: 'Manage console logs. '
+        description:
+            'Manage console logs. '
             'Actions: fetch (read buffered logs), '
             'watch (stream live logs over a duration window), '
             'get_framework_errors (get structured Flutter framework/red-screen errors).',
@@ -127,8 +128,9 @@ base mixin ConsoleLoggingSupport
       await service.streamListen(EventStreams.kExtension);
     } on RPCError catch (e) {
       if (e.code != 103) {
-        stderr
-            .writeln('[mcp:logging] Error subscribing to extension stream: $e');
+        stderr.writeln(
+          '[mcp:logging] Error subscribing to extension stream: $e',
+        );
       }
     } on Exception catch (e) {
       stderr.writeln('[mcp:logging] Error subscribing to extension stream: $e');
@@ -242,13 +244,11 @@ base mixin ConsoleLoggingSupport
       'watch' => _handleWatchLogs(req),
       'get_framework_errors' => _handleGetFrameworkErrors(req),
       _ => Future.value(
-          CallToolResult(
-            content: [
-              TextContent(text: 'Unknown console_logs action: $action')
-            ],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown console_logs action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 
@@ -260,8 +260,9 @@ base mixin ConsoleLoggingSupport
     );
 
     final totalLines = logBuffer.length;
-    final startIndex =
-        (limit != null && totalLines > limit) ? totalLines - limit : 0;
+    final startIndex = (limit != null && totalLines > limit)
+        ? totalLines - limit
+        : 0;
     final recentLogs = logBuffer.sublist(startIndex);
 
     final mdBuffer = StringBuffer('Recent Console Logs\n\n');
@@ -348,8 +349,9 @@ base mixin ConsoleLoggingSupport
   Future<CallToolResult> _handleGetFrameworkErrors(CallToolRequest req) async {
     final limit = req.limitArg(defaultValue: 50);
     final totalErrors = frameworkErrorBuffer.length;
-    final startIndex =
-        (limit != null && totalErrors > limit) ? totalErrors - limit : 0;
+    final startIndex = (limit != null && totalErrors > limit)
+        ? totalErrors - limit
+        : 0;
     final recentErrors = frameworkErrorBuffer.sublist(startIndex);
 
     final mdBuffer = StringBuffer('### Flutter Framework Errors\n\n');
@@ -358,7 +360,8 @@ base mixin ConsoleLoggingSupport
     } else {
       for (final err in recentErrors) {
         mdBuffer.writeln(
-            '#### ${err.exceptionClass ?? "Framework Error"} (${err.timestamp.toIso8601String()})');
+          '#### ${err.exceptionClass ?? "Framework Error"} (${err.timestamp.toIso8601String()})',
+        );
         if (err.library != null) {
           mdBuffer.writeln('**Library:** `${err.library}`\n');
         }

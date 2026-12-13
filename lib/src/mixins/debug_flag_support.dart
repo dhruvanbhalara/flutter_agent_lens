@@ -16,7 +16,8 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
     registerTool(
       Tool(
         name: McpTool.debugFlag.name,
-        description: 'Manage Flutter debug flags and settings. '
+        description:
+            'Manage Flutter debug flags and settings. '
             'Actions: toggle (set a Flutter debug flag like debugPaintSizeEnabled), '
             'toggle_package_widgets (show/hide package widgets in the widget tree), '
             'list_extensions (discover registered service extensions), '
@@ -63,11 +64,11 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       'list_extensions' => _handleListExtensions(req),
       'call_extension' => _handleCallExtension(req),
       _ => Future.value(
-          CallToolResult(
-            content: [TextContent(text: 'Unknown debug flag action: $action')],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown debug flag action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 
@@ -219,8 +220,9 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       if (rootUriStr == null) continue;
 
       final rootUri = Uri.parse(rootUriStr);
-      final absoluteUri =
-          rootUri.isAbsolute ? rootUri : configDir.uri.resolveUri(rootUri);
+      final absoluteUri = rootUri.isAbsolute
+          ? rootUri
+          : configDir.uri.resolveUri(rootUri);
       if (absoluteUri.scheme == 'file') {
         directories.add(p.canonicalize(absoluteUri.toFilePath()));
       }
@@ -249,8 +251,8 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
     final extensionName = 'ext.flutter.${flag.extensionSuffix}';
     final args = switch (flag) {
       FlutterDebugFlag.timeDilation => {
-          'timeDilation': (double.tryParse(valStr) ?? 1.0).toString(),
-        },
+        'timeDilation': (double.tryParse(valStr) ?? 1.0).toString(),
+      },
       _ => {'enabled': valStr == 'true' ? 'true' : 'false'},
     };
 
@@ -261,14 +263,16 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
         args: args,
       );
 
-      final resultText = response.json?['result']?.toString() ??
+      final resultText =
+          response.json?['result']?.toString() ??
           response.json?.toString() ??
           'Success';
 
       return CallToolResult(
         content: [
           TextContent(
-            text: 'Successfully set debug flag `$flagName` to `$valStr`.\n'
+            text:
+                'Successfully set debug flag `$flagName` to `$valStr`.\n'
                 'Extension result: `$resultText`',
           ),
         ],
@@ -387,7 +391,8 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       return CallToolResult(
         content: [
           TextContent(
-            text: '### Service Extension Result: `$extensionName`\n\n'
+            text:
+                '### Service Extension Result: `$extensionName`\n\n'
                 '```json\n${encoder.convert(resultData)}\n```',
           ),
         ],
@@ -407,9 +412,7 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
         '[mcp:call_extension] Error invoking $extensionName: $e\n$stack',
       );
       return CallToolResult(
-        content: [
-          TextContent(text: 'Failed to invoke $extensionName: $e'),
-        ],
+        content: [TextContent(text: 'Failed to invoke $extensionName: $e')],
         isError: true,
       );
     }

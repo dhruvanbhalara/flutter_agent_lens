@@ -88,10 +88,12 @@ class PortDiscovery {
 
     try {
       if (Platform.isWindows) {
-        final result = await processRunner.run('powershell', [
-          '-Command',
-          r'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*development-service*" } | Select-Object CommandLine, ProcessId, WorkingDirectory | ConvertTo-Json',
-        ]).timeout(const Duration(seconds: 5));
+        final result = await processRunner
+            .run('powershell', [
+              '-Command',
+              r'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*development-service*" } | Select-Object CommandLine, ProcessId, WorkingDirectory | ConvertTo-Json',
+            ])
+            .timeout(const Duration(seconds: 5));
 
         if (result.exitCode != 0) {
           stderr.writeln(
@@ -136,7 +138,8 @@ class PortDiscovery {
         }
       } else {
         final psResult = await processRunner
-            .run('ps', ['aux']).timeout(const Duration(seconds: 5));
+            .run('ps', ['aux'])
+            .timeout(const Duration(seconds: 5));
         if (psResult.exitCode != 0) {
           stderr.writeln('[discovery] ps command failed: ${psResult.exitCode}');
           return apps;
@@ -173,8 +176,8 @@ class PortDiscovery {
           String projectName = 'Flutter App (pid $pid)';
           try {
             final cwdResult = await processRunner
-                .run('lsof', ['-p', pid, '-Fn', '-d', 'cwd']).timeout(
-                    const Duration(seconds: 3));
+                .run('lsof', ['-p', pid, '-Fn', '-d', 'cwd'])
+                .timeout(const Duration(seconds: 3));
             if (cwdResult.exitCode == 0) {
               final cwdLines = (cwdResult.stdout as String).split('\n');
               for (final cwdLine in cwdLines) {
@@ -244,8 +247,10 @@ class PortDiscovery {
           );
         } else {
           final locPath = locationUri.path;
-          final pathSegments =
-              locPath.split('/').where((s) => s.isNotEmpty).toList();
+          final pathSegments = locPath
+              .split('/')
+              .where((s) => s.isNotEmpty)
+              .toList();
           if (pathSegments.isNotEmpty) {
             final ddsToken = pathSegments.first;
             final ddsPort = locationUri.port;
@@ -262,8 +267,9 @@ class PortDiscovery {
         }
       } else if (statusCode == 200) {
         final uri = Uri.parse(rawVmUri);
-        final pathSegments =
-            uri.pathSegments.where((s) => s.isNotEmpty).toList();
+        final pathSegments = uri.pathSegments
+            .where((s) => s.isNotEmpty)
+            .toList();
         final authToken = pathSegments.isNotEmpty ? pathSegments.first : '';
         final wsUri = 'ws://${uri.host}:${uri.port}/$authToken/ws';
         apps.add(

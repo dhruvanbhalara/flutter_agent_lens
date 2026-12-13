@@ -50,7 +50,8 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
     registerTool(
       Tool(
         name: McpTool.breakpoint.name,
-        description: 'Manage breakpoints. '
+        description:
+            'Manage breakpoints. '
             'Actions: add (set at file:line), remove (by ID).',
         inputSchema: ObjectSchema(
           properties: {
@@ -149,8 +150,9 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
           return {
             'index': f.index,
             'function': f.function?.name,
-            'script':
-                uri != null ? formatRelativePath(uri, workspaceRoot) : null,
+            'script': uri != null
+                ? formatRelativePath(uri, workspaceRoot)
+                : null,
             'line': f.location?.line,
             'column': f.location?.column,
           };
@@ -212,8 +214,9 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       '[mcp:add_breakpoint] Setting breakpoint on: $filePath:$line',
     );
 
-    final uri =
-        filePath.startsWith('file:') ? filePath : Uri.file(filePath).toString();
+    final uri = filePath.startsWith('file:')
+        ? filePath
+        : Uri.file(filePath).toString();
     final bp = await () async {
       try {
         return await service.addBreakpointWithScriptUri(
@@ -319,7 +322,8 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
     return CallToolResult(
       content: [
         TextContent(
-          text: 'Evaluation Result\n'
+          text:
+              'Evaluation Result\n'
               '- Kind: $kindStr\n'
               '- Value: $valStr\n'
               '- Class: $classStr',
@@ -335,11 +339,11 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       'add' => _handleAddBreakpoint(req),
       'remove' => _handleRemoveBreakpoint(req),
       _ => Future.value(
-          CallToolResult(
-            content: [TextContent(text: 'Unknown breakpoint action: $action')],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown breakpoint action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 }

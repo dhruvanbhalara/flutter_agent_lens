@@ -29,10 +29,7 @@ base mixin UriResolutionSupport
           },
           required: ['uris'],
         ),
-        annotations: ToolAnnotations(
-          readOnlyHint: true,
-          idempotentHint: true,
-        ),
+        annotations: ToolAnnotations(readOnlyHint: true, idempotentHint: true),
       ),
       handleResolveUri,
     );
@@ -123,8 +120,9 @@ base mixin UriResolutionSupport
           final uri = normalizedUris[i];
           final resolved = i < resolvedUris.length ? resolvedUris[i] : null;
           results[uri] = resolved;
-          final displayResolved =
-              resolved != null ? '`$resolved`' : '*(unresolved)*';
+          final displayResolved = resolved != null
+              ? '`$resolved`'
+              : '*(unresolved)*';
           md.writeln('| `$uri` | $displayResolved |');
         }
 
@@ -132,10 +130,7 @@ base mixin UriResolutionSupport
           req: req,
           title: 'URI Resolution ($direction)',
           markdownBody: md.toString().trim(),
-          structuredData: {
-            'direction': direction,
-            'results': results,
-          },
+          structuredData: {'direction': direction, 'results': results},
         );
       },
     );

@@ -13,9 +13,9 @@ base class MemoryDebuggingMock extends MCPServer
   final Map<String, Tool> registeredToolsMap = {};
 
   MemoryDebuggingMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        ) {
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      ) {
     registerMemoryTools();
   }
 

@@ -54,12 +54,14 @@ base mixin MemoryDebuggingSupport
                   'watch_gc_pressure, explain_memory_breakdown.',
             ),
             'name': StringSchema(description: 'Snapshot name (for save).'),
-            'before':
-                StringSchema(description: 'Before snapshot (for compare).'),
+            'before': StringSchema(
+              description: 'Before snapshot (for compare).',
+            ),
             'after': StringSchema(description: 'After snapshot (for compare).'),
             'forceGC': BooleanSchema(
-                description:
-                    'Force GC before action (default: false for get_snapshot, true for diff_allocations).'),
+              description:
+                  'Force GC before action (default: false for get_snapshot, true for diff_allocations).',
+            ),
             'topN': IntegerSchema(description: 'Top N classes (default: 20).'),
             'class_name': StringSchema(
               description:
@@ -116,8 +118,10 @@ base mixin MemoryDebuggingSupport
     if (service == null || currentIsolateId == null) {
       throw StateError('Not connected to VM service');
     }
-    final profile =
-        await service.getAllocationProfile(currentIsolateId, gc: gc);
+    final profile = await service.getAllocationProfile(
+      currentIsolateId,
+      gc: gc,
+    );
     return (
       heapUsage: profile.memoryUsage?.heapUsage ?? 0,
       heapCapacity: profile.memoryUsage?.heapCapacity ?? 0,
@@ -202,7 +206,8 @@ base mixin MemoryDebuggingSupport
 
   /// Handles the audit_class_memory_leak tool request.
   Future<CallToolResult> _handleAuditClassMemoryLeak(
-      CallToolRequest req) async {
+    CallToolRequest req,
+  ) async {
     final service = vmService;
     final currentIsolateId = isolateId;
     if (service == null || currentIsolateId == null) return notConnected();
@@ -213,7 +218,8 @@ base mixin MemoryDebuggingSupport
       max: McpLimits.maxMemoryInstancesLimit,
     );
     stderr.writeln(
-        '[mcp:audit_memory] Auditing class: $className (limit=$limit)');
+      '[mcp:audit_memory] Auditing class: $className (limit=$limit)',
+    );
 
     final classList = await service.getClassList(currentIsolateId);
     final classes = classList.classes ?? [];
@@ -228,16 +234,17 @@ base mixin MemoryDebuggingSupport
     if (classRef == null || classRef.id == null) {
       return CallToolResult(
         content: [
-          TextContent(
-            text: 'Class $className not found in target isolate.',
-          ),
+          TextContent(text: 'Class $className not found in target isolate.'),
         ],
         isError: true,
       );
     }
 
-    final instancesResponse =
-        await service.getInstances(currentIsolateId, classRef.id!, limit);
+    final instancesResponse = await service.getInstances(
+      currentIsolateId,
+      classRef.id!,
+      limit,
+    );
     final instances = instancesResponse.instances ?? [];
 
     final reports = <Map<String, dynamic>>[];
@@ -280,8 +287,11 @@ base mixin MemoryDebuggingSupport
       final retainingPathResults = <Map<String, dynamic>>[];
       for (final instanceId in unmountedInstances) {
         try {
-          final retainingPath =
-              await service.getRetainingPath(currentIsolateId, instanceId, 15);
+          final retainingPath = await service.getRetainingPath(
+            currentIsolateId,
+            instanceId,
+            15,
+          );
           final pathElements = _extractRetainingPathElements(retainingPath);
           retainingPathResults.add({
             'instance_id': instanceId,
@@ -301,15 +311,19 @@ base mixin MemoryDebuggingSupport
 
     if (reports.isEmpty) {
       mdBuffer.writeln(
-          'No memory leaks detected for class `$className`. All heap instances are active.');
+        'No memory leaks detected for class `$className`. All heap instances are active.',
+      );
     } else {
       mdBuffer.writeln(
-          'Warning: Detected ${reports.length} leaked instances for `$className`!');
+        'Warning: Detected ${reports.length} leaked instances for `$className`!',
+      );
       for (var i = 0; i < reports.length; i++) {
         mdBuffer.writeln(
-            '\n#### Leaked Instance #${i + 1} (${reports[i]['instance_id']})');
+          '\n#### Leaked Instance #${i + 1} (${reports[i]['instance_id']})',
+        );
         mdBuffer.writeln(
-            '- Disposed State: mounted == false but retained in memory.');
+          '- Disposed State: mounted == false but retained in memory.',
+        );
         mdBuffer.writeln('- Retention Path:');
         for (final node in reports[i]['retaining_path'] as List<String>) {
           mdBuffer.writeln('  - $node');
@@ -417,13 +431,16 @@ base mixin MemoryDebuggingSupport
         req.arg<bool>('force_gc') ?? req.arg<bool>('forceGC') ?? true;
 
     stderr.writeln(
-        '[mcp:diff_heap] Starting heap profiling (duration=${duration}s, forceGc=$forceGc)');
+      '[mcp:diff_heap] Starting heap profiling (duration=${duration}s, forceGc=$forceGc)',
+    );
 
-    final baselineProfile =
-        await service.getAllocationProfile(currentIsolateId, gc: forceGc);
+    final baselineProfile = await service.getAllocationProfile(
+      currentIsolateId,
+      gc: forceGc,
+    );
     final baselineStats = <String, ClassHeapStats>{};
-    final baselineMembers =
-        (baselineProfile.members ?? const []).cast<ClassHeapStats>();
+    final baselineMembers = (baselineProfile.members ?? const [])
+        .cast<ClassHeapStats>();
     for (final ClassHeapStats member in baselineMembers) {
       final className = member.classRef?.name;
       if (className != null && className.isNotEmpty) {
@@ -432,8 +449,9 @@ base mixin MemoryDebuggingSupport
     }
 
     if (expression != null && expression.isNotEmpty) {
-      stderr
-          .writeln('[mcp:diff_heap] Evaluating action expression: $expression');
+      stderr.writeln(
+        '[mcp:diff_heap] Evaluating action expression: $expression',
+      );
       try {
         final libraryId = await getEvaluationLibraryId();
         await service.evaluate(currentIsolateId, libraryId, expression);
@@ -452,16 +470,18 @@ base mixin MemoryDebuggingSupport
 
     AllocationProfile currentProfile;
     try {
-      currentProfile =
-          await service.getAllocationProfile(currentIsolateId, gc: false);
+      currentProfile = await service.getAllocationProfile(
+        currentIsolateId,
+        gc: false,
+      );
     } on RPCError catch (_) {
       currentProfile = AllocationProfile(members: []);
     } on Exception catch (_) {
       currentProfile = AllocationProfile(members: []);
     }
     final deltas = <Map<String, dynamic>>[];
-    final currentMembers =
-        (currentProfile.members ?? const []).cast<ClassHeapStats>();
+    final currentMembers = (currentProfile.members ?? const [])
+        .cast<ClassHeapStats>();
 
     for (final ClassHeapStats member in currentMembers) {
       final className = member.classRef?.name;
@@ -541,19 +561,25 @@ base mixin MemoryDebuggingSupport
     );
     final includeRawResponse = req.arg<bool>('includeRawResponse') ?? false;
     stderr.writeln(
-        '[mcp:get_referrers] Checking referrers for object_id=$objectId, limit=$limit');
+      '[mcp:get_referrers] Checking referrers for object_id=$objectId, limit=$limit',
+    );
 
-    final retainingPath =
-        await service.getRetainingPath(currentIsolateId, objectId, limit);
+    final retainingPath = await service.getRetainingPath(
+      currentIsolateId,
+      objectId,
+      limit,
+    );
     final pathElements = _extractRetainingPathElements(retainingPath);
 
     final md = StringBuffer('Retaining Path for Object: $objectId\n\n');
     if (pathElements.isEmpty) {
       md.writeln(
-          'No retaining path returned. The object might have been garbage collected or is a root.');
+        'No retaining path returned. The object might have been garbage collected or is a root.',
+      );
     } else {
       md.writeln(
-          'The following references are keeping this object alive in the heap:');
+        'The following references are keeping this object alive in the heap:',
+      );
       md.writeln();
       for (var i = 0; i < pathElements.length; i++) {
         md.writeln('${i + 1}. ${pathElements[i]}');
@@ -598,9 +624,7 @@ base mixin MemoryDebuggingSupport
       'Saved snapshots: ${memorySnapshots.keys.join(", ")}',
     ];
 
-    return CallToolResult(
-      content: [TextContent(text: lines.join('\n'))],
-    );
+    return CallToolResult(content: [TextContent(text: lines.join('\n'))]);
   }
 
   /// Handles the compare_snapshots tool request.
@@ -618,7 +642,8 @@ base mixin MemoryDebuggingSupport
       return CallToolResult(
         content: [
           TextContent(
-              text: 'Snapshot "$before" not found. Available: $available')
+            text: 'Snapshot "$before" not found. Available: $available',
+          ),
         ],
         isError: true,
       );
@@ -631,7 +656,8 @@ base mixin MemoryDebuggingSupport
       return CallToolResult(
         content: [
           TextContent(
-              text: 'Snapshot "$after" not found. Available: $available')
+            text: 'Snapshot "$after" not found. Available: $available',
+          ),
         ],
         isError: true,
       );
@@ -674,19 +700,21 @@ base mixin MemoryDebuggingSupport
     final heapIcon = heapDiff <= 0
         ? '[OK]'
         : heapDiff > 10000000
-            ? '[WARNING]'
-            : '[INFO]';
-    final timeDiffS =
-        ((snap2.timestamp - snap1.timestamp) / 1000).toStringAsFixed(1);
+        ? '[WARNING]'
+        : '[INFO]';
+    final timeDiffS = ((snap2.timestamp - snap1.timestamp) / 1000)
+        .toStringAsFixed(1);
 
     final md = StringBuffer();
     md.writeln('SNAPSHOT COMPARISON: "$before" -> "$after"');
     md.writeln();
     md.writeln('HEAP OVERVIEW');
     md.writeln(
-        '$heapIcon Heap usage: ${formatBytes(snap1.heapUsage)} -> ${formatBytes(snap2.heapUsage)} (${heapDiff <= 0 ? "" : "+"}${formatBytes(heapDiff)}, ${_pctChange(snap1.heapUsage, snap2.heapUsage)})');
+      '$heapIcon Heap usage: ${formatBytes(snap1.heapUsage)} -> ${formatBytes(snap2.heapUsage)} (${heapDiff <= 0 ? "" : "+"}${formatBytes(heapDiff)}, ${_pctChange(snap1.heapUsage, snap2.heapUsage)})',
+    );
     md.writeln(
-        'Capacity: ${formatBytes(snap1.heapCapacity)} -> ${formatBytes(snap2.heapCapacity)} (${capacityDiff <= 0 ? "" : "+"}${formatBytes(capacityDiff)})');
+      'Capacity: ${formatBytes(snap1.heapCapacity)} -> ${formatBytes(snap2.heapCapacity)} (${capacityDiff <= 0 ? "" : "+"}${formatBytes(capacityDiff)})',
+    );
     md.writeln('Time between snapshots: ${timeDiffS}s');
 
     final topN = (req.arg<num>('topN'))?.toInt() ?? 10;
@@ -698,7 +726,8 @@ base mixin MemoryDebuggingSupport
         final instDiffVal = d['instancesDiff'] as int;
         final instDiff = instDiffVal > 0 ? '+$instDiffVal' : '$instDiffVal';
         md.writeln(
-            '+${formatBytes(d['bytesDiff'] as int)} | $instDiff inst | ${d['name']}');
+          '+${formatBytes(d['bytesDiff'] as int)} | $instDiff inst | ${d['name']}',
+        );
       }
     }
 
@@ -709,7 +738,8 @@ base mixin MemoryDebuggingSupport
         final instDiffVal = d['instancesDiff'] as int;
         final instDiff = instDiffVal > 0 ? '+$instDiffVal' : '$instDiffVal';
         md.writeln(
-            '-${formatBytes((d['bytesDiff'] as int).abs())} | $instDiff inst | ${d['name']}');
+          '-${formatBytes((d['bytesDiff'] as int).abs())} | $instDiff inst | ${d['name']}',
+        );
       }
     }
 
@@ -746,27 +776,21 @@ base mixin MemoryDebuggingSupport
       return CallToolResult(
         content: [
           TextContent(
-              text:
-                  'No snapshots saved yet. Use `save_snapshot` to create one.')
+            text: 'No snapshots saved yet. Use `save_snapshot` to create one.',
+          ),
         ],
       );
     }
 
     final lines = ['Saved snapshots:', ''];
     memorySnapshots.forEach((name, snap) {
-      final timeStr = DateTime.fromMillisecondsSinceEpoch(snap.timestamp)
-          .toLocal()
-          .toString()
-          .split(' ')
-          .last
-          .split('.')
-          .first;
+      final timeStr = DateTime.fromMillisecondsSinceEpoch(
+        snap.timestamp,
+      ).toLocal().toString().split(' ').last.split('.').first;
       lines.add('- "$name" - ${formatBytes(snap.heapUsage)} heap, $timeStr');
     });
 
-    return CallToolResult(
-      content: [TextContent(text: lines.join('\n'))],
-    );
+    return CallToolResult(content: [TextContent(text: lines.join('\n'))]);
   }
 
   /// Helper to capture a new [MemorySnapshot] from the VM.
@@ -776,27 +800,35 @@ base mixin MemoryDebuggingSupport
     if (service == null || currentIsolateId == null) {
       throw StateError('Not connected to VM service');
     }
-    final profile =
-        await service.getAllocationProfile(currentIsolateId, gc: gc);
+    final profile = await service.getAllocationProfile(
+      currentIsolateId,
+      gc: gc,
+    );
     final heapUsage = profile.memoryUsage?.heapUsage ?? 0;
     final heapCapacity = profile.memoryUsage?.heapCapacity ?? 0;
     final externalUsage = profile.memoryUsage?.externalUsage ?? 0;
 
     final members = profile.members ?? [];
-    final validMembers =
-        members.where((m) => m.classRef?.name != null).toList();
+    final validMembers = members
+        .where((m) => m.classRef?.name != null)
+        .toList();
 
-    validMembers
-        .sort((a, b) => (b.bytesCurrent ?? 0).compareTo(a.bytesCurrent ?? 0));
-    final sorted =
-        validMembers.where((m) => (m.bytesCurrent ?? 0) > 0).take(50).toList();
+    validMembers.sort(
+      (a, b) => (b.bytesCurrent ?? 0).compareTo(a.bytesCurrent ?? 0),
+    );
+    final sorted = validMembers
+        .where((m) => (m.bytesCurrent ?? 0) > 0)
+        .take(50)
+        .toList();
 
     final topClasses = sorted
-        .map((m) => ClassAllocation(
-              name: m.classRef?.name ?? 'Unknown',
-              bytes: m.bytesCurrent ?? 0,
-              instances: m.instancesCurrent ?? 0,
-            ))
+        .map(
+          (m) => ClassAllocation(
+            name: m.classRef?.name ?? 'Unknown',
+            bytes: m.bytesCurrent ?? 0,
+            instances: m.instancesCurrent ?? 0,
+          ),
+        )
         .toList();
 
     return MemorySnapshot(
@@ -827,30 +859,38 @@ base mixin MemoryDebuggingSupport
     final topN = (req.arg<num>('topN'))?.toInt() ?? 20;
 
     stderr.writeln(
-        '[mcp:memory_snapshot] Fetching memory snapshot (forceGc=$forceGc, topN=$topN)');
+      '[mcp:memory_snapshot] Fetching memory snapshot (forceGc=$forceGc, topN=$topN)',
+    );
 
-    final profile =
-        await service.getAllocationProfile(currentIsolateId, gc: forceGc);
+    final profile = await service.getAllocationProfile(
+      currentIsolateId,
+      gc: forceGc,
+    );
     final heapUsage = profile.memoryUsage?.heapUsage ?? 0;
     final heapCapacity = profile.memoryUsage?.heapCapacity ?? 0;
     final externalUsage = profile.memoryUsage?.externalUsage ?? 0;
-    final heapUtilization =
-        heapCapacity > 0 ? (heapUsage / heapCapacity) * 100 : 0.0;
+    final heapUtilization = heapCapacity > 0
+        ? (heapUsage / heapCapacity) * 100
+        : 0.0;
 
     final members = profile.members ?? [];
-    final validMembers =
-        members.where((m) => m.classRef?.name != null).toList();
+    final validMembers = members
+        .where((m) => m.classRef?.name != null)
+        .toList();
 
     final sortedBySize = List<ClassHeapStats>.from(validMembers)
       ..sort((a, b) => (b.bytesCurrent ?? 0).compareTo(a.bytesCurrent ?? 0));
-    final sortedBySizeFiltered =
-        sortedBySize.where((m) => (m.bytesCurrent ?? 0) > 0).toList();
+    final sortedBySizeFiltered = sortedBySize
+        .where((m) => (m.bytesCurrent ?? 0) > 0)
+        .toList();
 
     final sortedByInstances = List<ClassHeapStats>.from(validMembers)
-      ..sort((a, b) =>
-          (b.instancesCurrent ?? 0).compareTo(a.instancesCurrent ?? 0));
-    final sortedByInstancesFiltered =
-        sortedByInstances.where((m) => (m.instancesCurrent ?? 0) > 0).toList();
+      ..sort(
+        (a, b) => (b.instancesCurrent ?? 0).compareTo(a.instancesCurrent ?? 0),
+      );
+    final sortedByInstancesFiltered = sortedByInstances
+        .where((m) => (m.instancesCurrent ?? 0) > 0)
+        .toList();
 
     final output = [
       'MEMORY SNAPSHOT',
@@ -874,7 +914,8 @@ base mixin MemoryDebuggingSupport
           ? ((bytesCurrent / heapUsage) * 100).toStringAsFixed(1)
           : '0.0';
       output.add(
-          '${formatBytes(bytesCurrent)} ($pct%) | $instancesCurrent instances | $className');
+        '${formatBytes(bytesCurrent)} ($pct%) | $instancesCurrent instances | $className',
+      );
     }
 
     output.add('');
@@ -885,7 +926,8 @@ base mixin MemoryDebuggingSupport
       final instancesCurrent = member.instancesCurrent ?? 0;
       final className = member.classRef?.name ?? 'Unknown';
       output.add(
-          '$instancesCurrent instances | ${formatBytes(bytesCurrent)} | $className');
+        '$instancesCurrent instances | ${formatBytes(bytesCurrent)} | $className',
+      );
     }
 
     final appClasses = sortedByInstancesFiltered
@@ -900,12 +942,14 @@ base mixin MemoryDebuggingSupport
         final instancesCurrent = cls.instancesCurrent ?? 0;
         final className = cls.classRef?.name ?? 'Unknown';
         output.add(
-            '$instancesCurrent instances | ${formatBytes(bytesCurrent)} | $className');
+          '$instancesCurrent instances | ${formatBytes(bytesCurrent)} | $className',
+        );
       }
     }
 
-    final suspiciousClasses =
-        appClasses.where((m) => (m.instancesCurrent ?? 0) > 500).toList();
+    final suspiciousClasses = appClasses
+        .where((m) => (m.instancesCurrent ?? 0) > 500)
+        .toList();
 
     if (suspiciousClasses.isNotEmpty) {
       output.add('');
@@ -915,14 +959,16 @@ base mixin MemoryDebuggingSupport
         final instancesCurrent = cls.instancesCurrent ?? 0;
         final className = cls.classRef?.name ?? 'Unknown';
         output.add(
-            '- $className: $instancesCurrent instances (${formatBytes(bytesCurrent)}) - check for leaks or excessive allocations');
+          '- $className: $instancesCurrent instances (${formatBytes(bytesCurrent)}) - check for leaks or excessive allocations',
+        );
       }
     }
 
     if (heapUtilization > 85.0) {
       output.add('');
       output.add(
-          'WARNING: Heap utilization above 85%. The app may be at risk of OOM. Consider reducing memory footprint.');
+        'WARNING: Heap utilization above 85%. The app may be at risk of OOM. Consider reducing memory footprint.',
+      );
     }
 
     final structuredData = {
@@ -934,11 +980,12 @@ base mixin MemoryDebuggingSupport
           (req.isFull ? sortedBySizeFiltered : sortedBySizeFiltered.take(topN))
               .map(_classHeapStatsToMap)
               .toList(),
-      'top_instances': (req.isFull
-              ? sortedByInstancesFiltered
-              : sortedByInstancesFiltered.take(topN))
-          .map(_classHeapStatsToMap)
-          .toList(),
+      'top_instances':
+          (req.isFull
+                  ? sortedByInstancesFiltered
+                  : sortedByInstancesFiltered.take(topN))
+              .map(_classHeapStatsToMap)
+              .toList(),
       'app_classes': (req.isFull ? appClasses : appClasses.take(topN))
           .map(_classHeapStatsToMap)
           .toList(),
@@ -953,28 +1000,34 @@ base mixin MemoryDebuggingSupport
   }
 
   /// Helper to sort class heap stat deltas by instance delta and byte delta.
-  void _sortDeltas(List<Map<String, dynamic>> deltas, String instDeltaKey,
-      String bytesDeltaKey) {
+  void _sortDeltas(
+    List<Map<String, dynamic>> deltas,
+    String instDeltaKey,
+    String bytesDeltaKey,
+  ) {
     deltas.sort((a, b) {
-      final cmp = (b[instDeltaKey] as int)
-          .abs()
-          .compareTo((a[instDeltaKey] as int).abs());
+      final cmp = (b[instDeltaKey] as int).abs().compareTo(
+        (a[instDeltaKey] as int).abs(),
+      );
       if (cmp != 0) return cmp;
-      return (b[bytesDeltaKey] as int)
-          .abs()
-          .compareTo((a[bytesDeltaKey] as int).abs());
+      return (b[bytesDeltaKey] as int).abs().compareTo(
+        (a[bytesDeltaKey] as int).abs(),
+      );
     });
   }
 
   /// Formats allocation difference deltas as a Markdown table.
-  String _formatAllocationDiffTable(List<Map<String, dynamic>> deltas,
-      {int limit = 20}) {
+  String _formatAllocationDiffTable(
+    List<Map<String, dynamic>> deltas, {
+    int limit = 20,
+  }) {
     if (deltas.isEmpty) {
       return 'No heap allocation changes recorded during the profiling window.\n';
     }
     final md = StringBuffer();
     md.writeln(
-        '| Class | Instances Delta | Bytes Delta | Before (Count / Size) | After (Count / Size) |');
+      '| Class | Instances Delta | Bytes Delta | Before (Count / Size) | After (Count / Size) |',
+    );
     md.writeln('| :--- | :--- | :--- | :--- | :--- |');
     for (final d in deltas.take(limit)) {
       final instDelta = d['instances_delta'] as int;
@@ -1010,11 +1063,14 @@ base mixin MemoryDebuggingSupport
       ..writeln('| Metric | Before | After | Delta / Freed |')
       ..writeln('| :--- | :--- | :--- | :--- |')
       ..writeln(
-          '| **Heap Usage** | ${formatBytes(before.heapUsage)} | ${formatBytes(after.heapUsage)} | ${formatBytes(freedBytes)} ($freedPct% freed) |')
+        '| **Heap Usage** | ${formatBytes(before.heapUsage)} | ${formatBytes(after.heapUsage)} | ${formatBytes(freedBytes)} ($freedPct% freed) |',
+      )
       ..writeln(
-          '| **Heap Capacity** | ${formatBytes(before.heapCapacity)} | ${formatBytes(after.heapCapacity)} | ${formatBytes(after.heapCapacity - before.heapCapacity)} |')
+        '| **Heap Capacity** | ${formatBytes(before.heapCapacity)} | ${formatBytes(after.heapCapacity)} | ${formatBytes(after.heapCapacity - before.heapCapacity)} |',
+      )
       ..writeln(
-          '| **External Usage** | ${formatBytes(before.externalUsage)} | ${formatBytes(after.externalUsage)} | ${formatBytes(after.externalUsage - before.externalUsage)} |');
+        '| **External Usage** | ${formatBytes(before.externalUsage)} | ${formatBytes(after.externalUsage)} | ${formatBytes(after.externalUsage - before.externalUsage)} |',
+      );
 
     final data = {
       'action': 'force_gc',
@@ -1074,7 +1130,8 @@ base mixin MemoryDebuggingSupport
       text.writeln('\n#### Recent GC Events');
       for (final e in returnedEvents) {
         text.writeln(
-            '- Type: ${e['gcType'] ?? e['kind']} at ${e['timestamp']}');
+          '- Type: ${e['gcType'] ?? e['kind']} at ${e['timestamp']}',
+        );
       }
     }
 
@@ -1129,14 +1186,16 @@ base mixin MemoryDebuggingSupport
         final gcInInterval = currentEventCount - lastCheckEventCount;
         lastCheckEventCount = currentEventCount;
 
-        samples.add(MemoryTimelineSample(
-          timestamp: DateTime.now().millisecondsSinceEpoch,
-          heapUsed: heap.heapUsage,
-          heapCapacity: heap.heapCapacity,
-          externalUsage: heap.externalUsage,
-          rss: rss,
-          gcEventsInInterval: gcInInterval,
-        ));
+        samples.add(
+          MemoryTimelineSample(
+            timestamp: DateTime.now().millisecondsSinceEpoch,
+            heapUsed: heap.heapUsage,
+            heapCapacity: heap.heapCapacity,
+            externalUsage: heap.externalUsage,
+            rss: rss,
+            gcEventsInInterval: gcInInterval,
+          ),
+        );
       } catch (_) {
         wasInterrupted = true;
         break;
@@ -1156,19 +1215,17 @@ base mixin MemoryDebuggingSupport
     }
     text
       ..writeln(
-          '| Timestamp | Heap Used | Heap Capacity | External | RSS | GC Events |')
+        '| Timestamp | Heap Used | Heap Capacity | External | RSS | GC Events |',
+      )
       ..writeln('| :--- | :--- | :--- | :--- | :--- | :--- |');
 
     for (final s in samples) {
-      final timeStr = DateTime.fromMillisecondsSinceEpoch(s.timestamp)
-          .toLocal()
-          .toString()
-          .split(' ')
-          .last
-          .split('.')
-          .first;
+      final timeStr = DateTime.fromMillisecondsSinceEpoch(
+        s.timestamp,
+      ).toLocal().toString().split(' ').last.split('.').first;
       text.writeln(
-          '| $timeStr | ${formatBytes(s.heapUsed)} | ${formatBytes(s.heapCapacity)} | ${formatBytes(s.externalUsage)} | ${formatBytes(s.rss)} | ${s.gcEventsInInterval} |');
+        '| $timeStr | ${formatBytes(s.heapUsed)} | ${formatBytes(s.heapCapacity)} | ${formatBytes(s.externalUsage)} | ${formatBytes(s.rss)} | ${s.gcEventsInInterval} |',
+      );
     }
 
     final data = {
@@ -1229,7 +1286,7 @@ base mixin MemoryDebuggingSupport
     }
     final avgInterval = intervals.isNotEmpty
         ? (intervals.reduce((a, b) => a + b) / intervals.length)
-            .toStringAsFixed(2)
+              .toStringAsFixed(2)
         : 'N/A';
 
     // gcType distribution
@@ -1259,8 +1316,9 @@ base mixin MemoryDebuggingSupport
       });
     }
 
-    final returnedEvents =
-        limit != null ? newEvents.take(limit).toList() : newEvents;
+    final returnedEvents = limit != null
+        ? newEvents.take(limit).toList()
+        : newEvents;
 
     final data = {
       'action': 'watch_gc_pressure',
@@ -1283,7 +1341,8 @@ base mixin MemoryDebuggingSupport
 
   /// Handles the explain_memory_breakdown tool request.
   Future<CallToolResult> _handleExplainMemoryBreakdown(
-      CallToolRequest req) async {
+    CallToolRequest req,
+  ) async {
     final rss = await _getRssBytes();
     final heap = await _getHeapStats();
 
@@ -1299,29 +1358,35 @@ base mixin MemoryDebuggingSupport
       }
     } catch (e) {
       stderr.writeln(
-          '[mcp:memory] Raster cache memory extension unavailable: $e');
+        '[mcp:memory] Raster cache memory extension unavailable: $e',
+      );
     }
 
     final text = StringBuffer()
       ..writeln('- **Resident Set Size (RSS)**: ${formatBytes(rss)}')
       ..writeln(
-          '  _Total physical memory allocated to the application process by the operating system._')
+        '  _Total physical memory allocated to the application process by the operating system._',
+      )
       ..writeln()
       ..writeln(
-          '- **Dart Heap Used**: ${formatBytes(heap.heapUsage)} / ${formatBytes(heap.heapCapacity)} (${(heap.heapCapacity > 0 ? (heap.heapUsage / heap.heapCapacity * 100) : 0).toStringAsFixed(1)}% capacity)')
+        '- **Dart Heap Used**: ${formatBytes(heap.heapUsage)} / ${formatBytes(heap.heapCapacity)} (${(heap.heapCapacity > 0 ? (heap.heapUsage / heap.heapCapacity * 100) : 0).toStringAsFixed(1)}% capacity)',
+      )
       ..writeln(
-          '  _Memory managed directly by the Dart garbage collector for Dart objects._')
+        '  _Memory managed directly by the Dart garbage collector for Dart objects._',
+      )
       ..writeln()
       ..writeln('- **External Memory**: ${formatBytes(heap.externalUsage)}')
       ..writeln(
-          '  _Native memory bound to Dart objects (e.g. image bytes, native plugin buffers)._');
+        '  _Native memory bound to Dart objects (e.g. image bytes, native plugin buffers)._',
+      );
 
     if (rasterBytes != null) {
       text
         ..writeln()
         ..writeln('- **Raster Cache**: ${formatBytes(rasterBytes)}')
         ..writeln(
-            '  _GPU memory reserved for rendered picture and image raster caches._');
+          '  _GPU memory reserved for rendered picture and image raster caches._',
+        );
     } else {
       text
         ..writeln()
@@ -1334,7 +1399,7 @@ base mixin MemoryDebuggingSupport
       'heap_used_bytes': heap.heapUsage,
       'heap_capacity_bytes': heap.heapCapacity,
       'external_bytes': heap.externalUsage,
-      if (rasterBytes != null) 'raster_cache_bytes': rasterBytes,
+      'raster_cache_bytes': ?rasterBytes,
     };
 
     return serializeDualFormat(
@@ -1366,11 +1431,11 @@ base mixin MemoryDebuggingSupport
       'watch_gc_pressure' => _handleWatchGcPressure(req),
       'explain_memory_breakdown' => _handleExplainMemoryBreakdown(req),
       _ => Future.value(
-          CallToolResult(
-            content: [TextContent(text: 'Unknown memory action: $action')],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown memory action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 }
@@ -1390,7 +1455,7 @@ List<String> _extractRetainingPathElements(RetainingPath retainingPath) {
 }
 
 Map<String, dynamic> _classHeapStatsToMap(ClassHeapStats m) => {
-      'class': m.classRef?.name ?? 'Unknown',
-      'bytes': m.bytesCurrent ?? 0,
-      'instances': m.instancesCurrent ?? 0,
-    };
+  'class': m.classRef?.name ?? 'Unknown',
+  'bytes': m.bytesCurrent ?? 0,
+  'instances': m.instancesCurrent ?? 0,
+};

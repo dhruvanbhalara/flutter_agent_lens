@@ -10,9 +10,9 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 base class NetworkCaptureMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, NetworkCaptureSupport {
   NetworkCaptureMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   @override
   void registerConnectedTools() {}
@@ -28,7 +28,7 @@ class FakeVmServiceForNetwork extends vm_service.VmService {
   int _callIndex = 0;
 
   FakeVmServiceForNetwork(this.responseMap, {this.responseSequence})
-      : super(const Stream<dynamic>.empty(), (msg) {});
+    : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<void> get onDone => _onDoneCompleter.future;
@@ -129,44 +129,45 @@ void main() {
     });
 
     test(
-        'watch action counts request as completed if endTime is present even when response is null',
-        () async {
-      mock.vmService = FakeVmServiceForNetwork(
-        const <String, dynamic>{},
-        responseSequence: <Map<String, dynamic>>[
-          <String, dynamic>{
-            'result': <String, dynamic>{'requests': <dynamic>[]},
-          },
-          <String, dynamic>{
-            'result': <String, dynamic>{
-              'requests': <Map<String, dynamic>>[
-                <String, dynamic>{
-                  'id': 'req_1',
-                  'method': 'POST',
-                  'uri': 'https://api.example.com/submit',
-                  'startTime': 1000000,
-                  'endTime': 1200000,
-                  'request': <String, dynamic>{'contentLength': 50},
-                  'response': null,
-                },
-              ],
+      'watch action counts request as completed if endTime is present even when response is null',
+      () async {
+        mock.vmService = FakeVmServiceForNetwork(
+          const <String, dynamic>{},
+          responseSequence: <Map<String, dynamic>>[
+            <String, dynamic>{
+              'result': <String, dynamic>{'requests': <dynamic>[]},
             },
-          },
-        ],
-      );
-      mock.isolateId = 'isolate_1';
+            <String, dynamic>{
+              'result': <String, dynamic>{
+                'requests': <Map<String, dynamic>>[
+                  <String, dynamic>{
+                    'id': 'req_1',
+                    'method': 'POST',
+                    'uri': 'https://api.example.com/submit',
+                    'startTime': 1000000,
+                    'endTime': 1200000,
+                    'request': <String, dynamic>{'contentLength': 50},
+                    'response': null,
+                  },
+                ],
+              },
+            },
+          ],
+        );
+        mock.isolateId = 'isolate_1';
 
-      final result = await mock.callTool(
-        CallToolRequest(
-          name: 'network',
-          arguments: const {'action': 'watch', 'duration_seconds': 1},
-        ),
-      );
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: 'network',
+            arguments: const {'action': 'watch', 'duration_seconds': 1},
+          ),
+        );
 
-      expect(result.isError, isNot(isTrue));
-      final text = (result.content.first as TextContent).text;
-      expect(text, contains('LIVE NETWORK WATCH REPORT'));
-      expect(text, contains('Completed: 1'));
-    });
+        expect(result.isError, isNot(isTrue));
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('LIVE NETWORK WATCH REPORT'));
+        expect(text, contains('Completed: 1'));
+      },
+    );
   });
 }

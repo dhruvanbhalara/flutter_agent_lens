@@ -41,7 +41,8 @@ base mixin ScrollGestureSupport
       '[mcp:scroll_gesture] Controller: $controller, offset: $offset',
     );
 
-    final script = '$controller.animateTo('
+    final script =
+        '$controller.animateTo('
         '$offset, '
         'duration: const Duration(milliseconds: 300), '
         'curve: Curves.easeInOut, '

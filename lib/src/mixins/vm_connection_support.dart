@@ -190,8 +190,9 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
     try {
       final vm = await vmService!.getVM();
       if (vm.isolates case final isolates? when isolates.isNotEmpty) {
-        final activeIsolates =
-            isolates.where((i) => i.isSystemIsolate != true).toList();
+        final activeIsolates = isolates
+            .where((i) => i.isSystemIsolate != true)
+            .toList();
         if (activeIsolates.isNotEmpty) {
           isolateId = activeIsolates.first.id;
         } else {
@@ -251,7 +252,8 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
       final trimmedBody = processedMarkdown.trimLeft();
       final lowerTitle = title.toLowerCase();
       final lowerBody = trimmedBody.toLowerCase();
-      final startsWithTitle = lowerBody.startsWith(lowerTitle) ||
+      final startsWithTitle =
+          lowerBody.startsWith(lowerTitle) ||
           lowerBody.startsWith('# $lowerTitle') ||
           lowerBody.startsWith('## $lowerTitle') ||
           lowerBody.startsWith('### $lowerTitle');
@@ -323,17 +325,16 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
       (message) {
         try {
           final decoded = jsonDecode(message as String);
-          if (decoded
-              case {
-                'id': 1001,
-                'result': {
-                  'vmServices': [
-                    {'exposedUri': final String vmUri} ||
-                        {'uri': final String vmUri},
-                    ...,
-                  ],
-                },
-              }) {
+          if (decoded case {
+            'id': 1001,
+            'result': {
+              'vmServices': [
+                {'exposedUri': final String vmUri} ||
+                    {'uri': final String vmUri},
+                ...,
+              ],
+            },
+          }) {
             completer.complete(vmUri);
             unawaited(ws.close());
           } else if (decoded case {'id': 1001, 'result': {'vmServices': []}}) {
@@ -404,7 +405,8 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
       throw StateError('No libraries found in target isolate.');
     }
 
-    final match = libraries.where((LibraryRef l) {
+    final match =
+        libraries.where((LibraryRef l) {
           final uri = l.uri ?? '';
           return uri.startsWith('package:') && uri.endsWith('main.dart');
         }).firstOrNull ??

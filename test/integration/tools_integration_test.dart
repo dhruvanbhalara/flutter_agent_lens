@@ -19,9 +19,9 @@ base class IntegratedToolsMock extends MCPServer
         DebuggerSupport,
         DiagnoseProjectSupport {
   IntegratedToolsMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   @override
   void registerConnectedTools() {}
@@ -34,7 +34,7 @@ class FakeVmServiceForIntegration extends vm_service.VmService {
   final Completer<void> _onDoneCompleter = Completer<void>();
 
   FakeVmServiceForIntegration()
-      : super(const Stream<dynamic>.empty(), (msg) {});
+    : super(const Stream<dynamic>.empty(), (msg) {});
 
   @override
   Future<void> get onDone => _onDoneCompleter.future;
@@ -83,22 +83,23 @@ void main() {
 
   group('End-to-End Centralized Dynamic Limits & Full Data Bypass', () {
     test(
-        'serializeDualFormat enforces 5000 character safety limit on markdown by default',
-        () {
-      final longMarkdown = 'a' * 10000;
-      final req = CallToolRequest(name: 'test_tool', arguments: const {});
+      'serializeDualFormat enforces 5000 character safety limit on markdown by default',
+      () {
+        final longMarkdown = 'a' * 10000;
+        final req = CallToolRequest(name: 'test_tool', arguments: const {});
 
-      final result = mock.serializeDualFormat(
-        req: req,
-        title: 'Safety Test',
-        markdownBody: longMarkdown,
-        structuredData: {'key': 'val'},
-      );
+        final result = mock.serializeDualFormat(
+          req: req,
+          title: 'Safety Test',
+          markdownBody: longMarkdown,
+          structuredData: {'key': 'val'},
+        );
 
-      final text = (result.content.first as TextContent).text;
-      expect(text.contains('TRUNCATED'), isTrue);
-      expect(text.contains('5000 characters omitted'), isTrue);
-    });
+        final text = (result.content.first as TextContent).text;
+        expect(text.contains('TRUNCATED'), isTrue);
+        expect(text.contains('5000 characters omitted'), isTrue);
+      },
+    );
 
     test(
       'serializeDualFormat bypasses markdown limit when full: true is provided',
@@ -192,44 +193,52 @@ void main() {
       expect(customData['returned_lines'], equals(10));
     });
 
-    test('diagnose_project bundle_size handles limit and full flag properly',
-        () async {
-      final sizeFile = File(p.join(tempDir.path, 'code-size-analysis.json'));
-      final components = List.generate(
-        40,
-        (i) => {'name': 'package:lib_$i/module.dart', 'value': 1000 * (40 - i)},
-      );
-      sizeFile.writeAsStringSync(
-        '{"children": ${components.map((c) => '{"n": "${c['name']}", "value": ${c['value']}}').toList()}}',
-      );
-
-      // Default limit of 25 capped by list safety limit (20)
-      final defaultResult = await mock.callTool(
-        CallToolRequest(
-          name: 'diagnose_project',
-          arguments: {'action': 'bundle_size', 'analysis_path': sizeFile.path},
-        ),
-      );
-      final defaultData =
-          defaultResult.structuredContent! as Map<String, dynamic>;
-      final defaultList = defaultData['components'] as List<dynamic>;
-      expect(defaultList.length, equals(20));
-
-      // Full true bypasses both query limit and serializer compaction
-      final fullResult = await mock.callTool(
-        CallToolRequest(
-          name: 'diagnose_project',
-          arguments: {
-            'action': 'bundle_size',
-            'analysis_path': sizeFile.path,
-            'full': true,
+    test(
+      'diagnose_project bundle_size handles limit and full flag properly',
+      () async {
+        final sizeFile = File(p.join(tempDir.path, 'code-size-analysis.json'));
+        final components = List.generate(
+          40,
+          (i) => {
+            'name': 'package:lib_$i/module.dart',
+            'value': 1000 * (40 - i),
           },
-        ),
-      );
-      final fullData = fullResult.structuredContent! as Map<String, dynamic>;
-      final fullList = fullData['components'] as List<dynamic>;
-      expect(fullList.length, equals(40));
-    });
+        );
+        sizeFile.writeAsStringSync(
+          '{"children": ${components.map((c) => '{"n": "${c['name']}", "value": ${c['value']}}').toList()}}',
+        );
+
+        // Default limit of 25 capped by list safety limit (20)
+        final defaultResult = await mock.callTool(
+          CallToolRequest(
+            name: 'diagnose_project',
+            arguments: {
+              'action': 'bundle_size',
+              'analysis_path': sizeFile.path,
+            },
+          ),
+        );
+        final defaultData =
+            defaultResult.structuredContent! as Map<String, dynamic>;
+        final defaultList = defaultData['components'] as List<dynamic>;
+        expect(defaultList.length, equals(20));
+
+        // Full true bypasses both query limit and serializer compaction
+        final fullResult = await mock.callTool(
+          CallToolRequest(
+            name: 'diagnose_project',
+            arguments: {
+              'action': 'bundle_size',
+              'analysis_path': sizeFile.path,
+              'full': true,
+            },
+          ),
+        );
+        final fullData = fullResult.structuredContent! as Map<String, dynamic>;
+        final fullList = fullData['components'] as List<dynamic>;
+        expect(fullList.length, equals(40));
+      },
+    );
 
     test('breakpoint schema includes full property', () {
       mock.registerDebuggerTools();

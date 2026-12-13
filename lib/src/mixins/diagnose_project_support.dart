@@ -71,11 +71,11 @@ base mixin DiagnoseProjectSupport
       'bundle_size' => _handleAnalyzeBundleSize(req),
       'deep_links' => _handleValidateDeepLinks(req),
       _ => Future.value(
-          CallToolResult(
-            content: [TextContent(text: 'Unknown action: $action')],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [TextContent(text: 'Unknown action: $action')],
+          isError: true,
         ),
+      ),
     };
   }
 
@@ -116,7 +116,8 @@ base mixin DiagnoseProjectSupport
     }
 
     final target = req.arg<String>('build_target') ?? defaultTarget;
-    final targetPlatform = req.arg<String>('target_platform') ??
+    final targetPlatform =
+        req.arg<String>('target_platform') ??
         ((target == 'apk' || target == 'appbundle') ? 'android-arm64' : '');
 
     stderr.writeln(
@@ -149,8 +150,9 @@ base mixin DiagnoseProjectSupport
       final customFile = File(resolvedPath);
       if (customFile.existsSync()) {
         try {
-          final absoluteWorkspaceRoot =
-              Directory(root).resolveSymbolicLinksSync();
+          final absoluteWorkspaceRoot = Directory(
+            root,
+          ).resolveSymbolicLinksSync();
           final absoluteTargetFile = customFile.resolveSymbolicLinksSync();
           if (!p.isWithin(absoluteWorkspaceRoot, absoluteTargetFile) &&
               absoluteWorkspaceRoot != absoluteTargetFile) {
@@ -222,7 +224,8 @@ base mixin DiagnoseProjectSupport
           if (entity is File) {
             final name = p.basename(entity.path).toLowerCase();
             final parentDir = p.basename(entity.parent.path).toLowerCase();
-            final isCodeSize = name.contains('code-size-details') ||
+            final isCodeSize =
+                name.contains('code-size-details') ||
                 name.contains('code-size-analysis') ||
                 name.contains('apk-code-size-analysis') ||
                 (parentDir.contains('flutter_size_') &&
@@ -250,7 +253,8 @@ base mixin DiagnoseProjectSupport
       return CallToolResult(
         content: [
           TextContent(
-            text: 'No size analysis file found in the build directory.\n\n'
+            text:
+                'No size analysis file found in the build directory.\n\n'
                 'Please run the following command manually to generate the size analysis file, then try again:\n\n'
                 '  flutter build $target --analyze-size ${targetPlatform.isNotEmpty ? "--target-platform=$targetPlatform" : ""}',
           ),
@@ -335,8 +339,9 @@ base mixin DiagnoseProjectSupport
     md.writeln('| :--- | :--- | :--- |');
 
     final limit = req.limitArg(defaultValue: 25);
-    final displayedComponents =
-        limit != null ? leafComponents.take(limit) : leafComponents;
+    final displayedComponents = limit != null
+        ? leafComponents.take(limit)
+        : leafComponents;
     for (final item in displayedComponents) {
       final bytes = item['size_bytes'] as int;
       final sizeStr = formatBytes(bytes);
@@ -448,16 +453,17 @@ base mixin DiagnoseProjectSupport
                 root,
               ]
             : ['analyze', '--android', '--list-build-variants', root],
-      TargetPlatform.ios => (configuration != null && configuration.isNotEmpty)
-          ? [
-              'analyze',
-              '--ios',
-              '--output-universal-link-settings',
-              '--configuration=$configuration',
-              '--target=$target',
-              root,
-            ]
-          : ['analyze', '--ios', '--list-build-options', root],
+      TargetPlatform.ios =>
+        (configuration != null && configuration.isNotEmpty)
+            ? [
+                'analyze',
+                '--ios',
+                '--output-universal-link-settings',
+                '--configuration=$configuration',
+                '--target=$target',
+                root,
+              ]
+            : ['analyze', '--ios', '--list-build-options', root],
     };
 
     stderr.writeln('[mcp:deeplinks] Executing: $executable ${args.join(' ')}');

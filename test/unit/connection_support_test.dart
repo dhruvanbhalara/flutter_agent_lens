@@ -15,9 +15,9 @@ base class ConnectionLifecycleMock extends MCPServer
         ConsoleLoggingSupport,
         ConnectionSupport {
   ConnectionLifecycleMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   bool _connectedToolsRegistered = false;
 
@@ -68,24 +68,26 @@ void main() {
     });
 
     test(
-        'registerDtdTools can be called multiple times without throwing duplicate registration exceptions',
-        () {
-      // First registration should succeed
-      expect(() => mock.registerDtdTools(), returnsNormally);
+      'registerDtdTools can be called multiple times without throwing duplicate registration exceptions',
+      () {
+        // First registration should succeed
+        expect(() => mock.registerDtdTools(), returnsNormally);
 
-      // Second registration of same tool should also succeed (no duplicate registration error)
-      expect(() => mock.registerDtdTools(), returnsNormally);
-    });
+        // Second registration of same tool should also succeed (no duplicate registration error)
+        expect(() => mock.registerDtdTools(), returnsNormally);
+      },
+    );
 
     test(
-        'registerConnectedTools cleanly manages state and unregisters tools when called consecutively',
-        () {
-      // First registration should succeed
-      expect(() => mock.registerConnectedTools(), returnsNormally);
+      'registerConnectedTools cleanly manages state and unregisters tools when called consecutively',
+      () {
+        // First registration should succeed
+        expect(() => mock.registerConnectedTools(), returnsNormally);
 
-      // Second consecutive registration should succeed cleanly without duplicate key error
-      expect(() => mock.registerConnectedTools(), returnsNormally);
-    });
+        // Second consecutive registration should succeed cleanly without duplicate key error
+        expect(() => mock.registerConnectedTools(), returnsNormally);
+      },
+    );
 
     test('unregisterConnectedTools correctly unregisters active tools', () {
       // Register tools

@@ -48,11 +48,9 @@ final class MemoryTimelineRecorder {
           statsProvider.getRssBytes(),
         ]);
 
-        final heap = results[0] as ({
-          int heapUsage,
-          int heapCapacity,
-          int externalUsage
-        });
+        final heap =
+            results[0]
+                as ({int heapUsage, int heapCapacity, int externalUsage});
         final rss = results[1] as int;
         final currentGcCount = statsProvider.currentGcEventCount;
         final gcInInterval = currentGcCount - lastGcCount;

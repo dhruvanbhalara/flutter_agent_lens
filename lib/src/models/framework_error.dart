@@ -14,7 +14,8 @@ final class FlutterFrameworkError {
     Map<String, dynamic> data, {
     int? eventTimestamp,
   }) {
-    final rawDesc = data['renderedErrorText'] ??
+    final rawDesc =
+        data['renderedErrorText'] ??
         data['description'] ??
         data['summary'] ??
         data['error'];

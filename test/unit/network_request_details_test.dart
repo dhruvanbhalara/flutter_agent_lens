@@ -10,9 +10,9 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 base class NetworkDetailsMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, NetworkCaptureSupport {
   NetworkDetailsMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   @override
   void registerConnectedTools() {}

@@ -37,7 +37,8 @@ base mixin RebuildTrackingSupport
     registerTool(
       Tool(
         name: McpTool.rebuildTracking.name,
-        description: 'Track widget rebuild frequencies. '
+        description:
+            'Track widget rebuild frequencies. '
             'Actions: start (begin tracking), stop (end and get report), '
             'get_counts (one-shot rebuild count snapshot).',
         inputSchema: ObjectSchema(
@@ -121,17 +122,20 @@ base mixin RebuildTrackingSupport
     final projectName = excludeBuiltIn ? await getProjectPackageName() : null;
 
     stderr.writeln(
-        '[mcp:widget_rebuild_counts] Starting rebuild tracking, duration=${duration}s');
+      '[mcp:widget_rebuild_counts] Starting rebuild tracking, duration=${duration}s',
+    );
 
     if (!await _isTrackRebuildSupported()) {
       stderr.writeln(
-          '[mcp:widget_rebuild_counts] trackRebuildDirtyWidgets NOT available');
+        '[mcp:widget_rebuild_counts] trackRebuildDirtyWidgets NOT available',
+      );
       return CallToolResult(
         content: [
           TextContent(
-            text: 'Widget rebuild tracking is not available.\n'
+            text:
+                'Widget rebuild tracking is not available.\n'
                 'This extension requires a debug-mode Flutter app.',
-          )
+          ),
         ],
         isError: true,
       );
@@ -141,7 +145,8 @@ base mixin RebuildTrackingSupport
     final idToFile = <String, String>{};
 
     stderr.writeln(
-        '[mcp:widget_rebuild_counts] Enabling trackRebuildDirtyWidgets...');
+      '[mcp:widget_rebuild_counts] Enabling trackRebuildDirtyWidgets...',
+    );
     await _enableRebuildTracking(idToName, idToFile);
 
     final rebuildEvents = <Map<String, dynamic>>[];
@@ -157,7 +162,8 @@ base mixin RebuildTrackingSupport
     late final SamplingResult samplingResult;
     try {
       stderr.writeln(
-          '[mcp:widget_rebuild_counts] Collecting rebuild events for ${duration}s...');
+        '[mcp:widget_rebuild_counts] Collecting rebuild events for ${duration}s...',
+      );
       samplingResult = await safeSamplingWindow(
         vmService: vmService,
         duration: Duration(seconds: duration),
@@ -172,12 +178,14 @@ base mixin RebuildTrackingSupport
         );
       } on Exception catch (e) {
         stderr.writeln(
-            '[mcp:widget_rebuild_counts] Error disabling trackRebuildDirtyWidgets: $e');
+          '[mcp:widget_rebuild_counts] Error disabling trackRebuildDirtyWidgets: $e',
+        );
       }
     }
 
     stderr.writeln(
-        '[mcp:widget_rebuild_counts] Collected ${rebuildEvents.length} rebuild events');
+      '[mcp:widget_rebuild_counts] Collected ${rebuildEvents.length} rebuild events',
+    );
 
     final widgetCounts = <String, int>{};
     for (final event in rebuildEvents) {
@@ -185,7 +193,8 @@ base mixin RebuildTrackingSupport
     }
 
     stderr.writeln(
-        '[mcp:widget_rebuild_counts] Location map: ${idToName.length} named, ${idToFile.length} with files');
+      '[mcp:widget_rebuild_counts] Location map: ${idToName.length} named, ${idToFile.length} with files',
+    );
 
     final widgets = await _resolveAndFilterWidgets(
       counts: widgetCounts,
@@ -205,17 +214,20 @@ base mixin RebuildTrackingSupport
     mdBuffer.writeln('Top Rebuilding Widgets\n');
     if (excludeBuiltIn) {
       mdBuffer.writeln(
-          '_Note: Built-in Flutter/SDK widgets excluded. Pass `exclude_flutter_widgets: false` to include them._\n');
+        '_Note: Built-in Flutter/SDK widgets excluded. Pass `exclude_flutter_widgets: false` to include them._\n',
+      );
     }
     if (widgets.isEmpty) {
       mdBuffer.writeln(
-          'No rebuilds captured. Make sure you interacted with the app while tracking.');
+        'No rebuilds captured. Make sure you interacted with the app while tracking.',
+      );
     } else {
       mdBuffer.writeln('| Widget | Count | Location |');
       mdBuffer.writeln('| :--- | :--- | :--- |');
       for (final w in widgets.take(topN)) {
         mdBuffer.writeln(
-            '| `${w['widget']}` | `${w['count']}x` | `${w['location']}` |');
+          '| `${w['widget']}` | `${w['count']}x` | `${w['location']}` |',
+        );
       }
     }
 
@@ -232,28 +244,32 @@ base mixin RebuildTrackingSupport
   }
 
   Future<CallToolResult> _handleStartTrackingRebuilds(
-      CallToolRequest req) async {
+    CallToolRequest req,
+  ) async {
     if (isTrackingRebuilds) {
       return CallToolResult(
         content: [
           TextContent(
-              text:
-                  'Already tracking rebuilds. Call the `rebuild_tracking` tool with action: `stop` first.')
+            text:
+                'Already tracking rebuilds. Call the `rebuild_tracking` tool with action: `stop` first.',
+          ),
         ],
         isError: true,
       );
     }
 
     stderr.writeln(
-        '[mcp:widget_rebuild_counts] Starting rebuild tracking session...');
+      '[mcp:widget_rebuild_counts] Starting rebuild tracking session...',
+    );
 
     if (!await _isTrackRebuildSupported()) {
       return CallToolResult(
         content: [
           TextContent(
-            text: 'Widget rebuild tracking is not available.\n'
+            text:
+                'Widget rebuild tracking is not available.\n'
                 'This extension requires a debug-mode Flutter app.',
-          )
+          ),
         ],
         isError: true,
       );
@@ -283,19 +299,21 @@ base mixin RebuildTrackingSupport
         TextContent(
           text:
               'Rebuild tracking started. Interact with the app now, then call the `rebuild_tracking` tool with action: `stop` to see the report.',
-        )
+        ),
       ],
     );
   }
 
   Future<CallToolResult> _handleStopTrackingRebuilds(
-      CallToolRequest req) async {
+    CallToolRequest req,
+  ) async {
     if (!isTrackingRebuilds) {
       return CallToolResult(
         content: [
           TextContent(
-              text:
-                  'Not tracking rebuilds. Call the `rebuild_tracking` tool with action: `start` first.')
+            text:
+                'Not tracking rebuilds. Call the `rebuild_tracking` tool with action: `start` first.',
+          ),
         ],
         isError: true,
       );
@@ -306,7 +324,8 @@ base mixin RebuildTrackingSupport
     final projectName = excludeBuiltIn ? await getProjectPackageName() : null;
 
     stderr.writeln(
-        '[mcp:widget_rebuild_counts] Stopping rebuild tracking session...');
+      '[mcp:widget_rebuild_counts] Stopping rebuild tracking session...',
+    );
     isTrackingRebuilds = false;
     await rebuildSub?.cancel();
     rebuildSub = null;
@@ -331,7 +350,7 @@ base mixin RebuildTrackingSupport
 
     final durationSec = rebuildStartTime != null
         ? ((DateTime.now().millisecondsSinceEpoch - rebuildStartTime!) / 1000.0)
-            .toStringAsFixed(1)
+              .toStringAsFixed(1)
         : 'unknown';
 
     try {
@@ -374,16 +393,19 @@ base mixin RebuildTrackingSupport
 
     if (excludeBuiltIn) {
       output.add(
-          'Filtered widgets: ${widgets.length} (excluding built-in Flutter/SDK widgets)');
+        'Filtered widgets: ${widgets.length} (excluding built-in Flutter/SDK widgets)',
+      );
     }
     output.add('');
 
     if (widgets.isEmpty) {
       output.add(
-          'No rebuilds captured. Make sure you interacted with the app while tracking.');
+        'No rebuilds captured. Make sure you interacted with the app while tracking.',
+      );
     } else {
       output.add(
-          'TOP ${widgets.length < topN ? widgets.length : topN} REBUILDING WIDGETS');
+        'TOP ${widgets.length < topN ? widgets.length : topN} REBUILDING WIDGETS',
+      );
       String getShortFile(String fileLoc) {
         final pathParts = p.split(fileLoc);
         final libIdx = pathParts.indexOf('lib');
@@ -419,10 +441,12 @@ base mixin RebuildTrackingSupport
           output.add('- $name rebuilt ${count}x [$shortFile]');
           if (count > 100) {
             output.add(
-                '  -> Wrap in a const constructor, or extract to limit rebuild scope.');
+              '  -> Wrap in a const constructor, or extract to limit rebuild scope.',
+            );
           } else {
             output.add(
-                '  -> Consider optimizing state dependencies or using context.select().');
+              '  -> Consider optimizing state dependencies or using context.select().',
+            );
           }
         }
       }
@@ -445,8 +469,9 @@ base mixin RebuildTrackingSupport
   Future<bool> _isTrackRebuildSupported() async {
     final isolate = await vmService!.getIsolate(isolateId!);
     final extensions = isolate.extensionRPCs ?? [];
-    return extensions
-        .contains('ext.flutter.inspector.trackRebuildDirtyWidgets');
+    return extensions.contains(
+      'ext.flutter.inspector.trackRebuildDirtyWidgets',
+    );
   }
 
   Future<void> _enableRebuildTracking(
@@ -507,8 +532,9 @@ base mixin RebuildTrackingSupport
         if (ids is List) {
           for (var i = 0; i < ids.length; i++) {
             final id = ids[i].toString();
-            final line =
-                (lines is List && i < lines.length) ? lines[i].toString() : '?';
+            final line = (lines is List && i < lines.length)
+                ? lines[i].toString()
+                : '?';
             final name = (names is List && i < names.length && names[i] != null)
                 ? names[i].toString()
                 : null;
@@ -567,13 +593,13 @@ base mixin RebuildTrackingSupport
       'stop' => _handleStopTrackingRebuilds(req),
       'get_counts' => _handleWidgetRebuildCounts(req),
       _ => Future.value(
-          CallToolResult(
-            content: [
-              TextContent(text: 'Unknown rebuild tracking action: $action'),
-            ],
-            isError: true,
-          ),
+        CallToolResult(
+          content: [
+            TextContent(text: 'Unknown rebuild tracking action: $action'),
+          ],
+          isError: true,
         ),
+      ),
     };
   }
 }

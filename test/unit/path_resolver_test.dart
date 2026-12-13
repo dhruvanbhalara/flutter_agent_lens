@@ -29,8 +29,9 @@ void main() {
     });
 
     test('resolve standard file URIs directly', () async {
-      final fileUri =
-          Uri.file(p.join(tempDir.path, 'lib', 'main.dart')).toString();
+      final fileUri = Uri.file(
+        p.join(tempDir.path, 'lib', 'main.dart'),
+      ).toString();
       final expectedPath = p.canonicalize(
         p.join(tempDir.path, 'lib', 'main.dart'),
       );

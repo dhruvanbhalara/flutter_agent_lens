@@ -71,8 +71,8 @@ final class MemorySnapshot {
       externalUsage: (map['externalUsage'] as num?)?.toInt() ?? 0,
       topClasses: List.unmodifiable(
         topClassesList.whereType<Map<dynamic, dynamic>>().map(
-              (c) => ClassAllocation.fromMap(Map<String, dynamic>.from(c)),
-            ),
+          (c) => ClassAllocation.fromMap(Map<String, dynamic>.from(c)),
+        ),
       ),
     );
   }
@@ -126,13 +126,13 @@ final class MemorySnapshot {
 
   @override
   int get hashCode => Object.hash(
-        name,
-        timestamp,
-        heapUsage,
-        heapCapacity,
-        externalUsage,
-        Object.hashAll(topClasses),
-      );
+    name,
+    timestamp,
+    heapUsage,
+    heapCapacity,
+    externalUsage,
+    Object.hashAll(topClasses),
+  );
 
   static bool _listEquals(List<ClassAllocation> a, List<ClassAllocation> b) {
     if (a.length != b.length) return false;
@@ -187,13 +187,13 @@ final class MemoryTimelineSample {
 
   /// Serializes the timeline sample to a Map.
   Map<String, dynamic> toMap() => {
-        'timestamp': timestamp,
-        'heap_used': heapUsed,
-        'heap_capacity': heapCapacity,
-        'external_usage': externalUsage,
-        'rss': rss,
-        'gc_events_in_interval': gcEventsInInterval,
-      };
+    'timestamp': timestamp,
+    'heap_used': heapUsed,
+    'heap_capacity': heapCapacity,
+    'external_usage': externalUsage,
+    'rss': rss,
+    'gc_events_in_interval': gcEventsInInterval,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -208,13 +208,13 @@ final class MemoryTimelineSample {
 
   @override
   int get hashCode => Object.hash(
-        timestamp,
-        heapUsed,
-        heapCapacity,
-        externalUsage,
-        rss,
-        gcEventsInInterval,
-      );
+    timestamp,
+    heapUsed,
+    heapCapacity,
+    externalUsage,
+    rss,
+    gcEventsInInterval,
+  );
 
   @override
   String toString() =>

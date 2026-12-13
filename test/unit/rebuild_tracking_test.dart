@@ -12,9 +12,9 @@ import 'package:vm_service/vm_service.dart' as vm_service;
 base class RebuildTrackingMock extends MCPServer
     with ToolsSupport, VmConnectionSupport, RebuildTrackingSupport {
   RebuildTrackingMock(super.channel)
-      : super.fromStreamChannel(
-          implementation: Implementation(name: 'mock', version: '1.0'),
-        );
+    : super.fromStreamChannel(
+        implementation: Implementation(name: 'mock', version: '1.0'),
+      );
 
   @override
   void registerConnectedTools() {}
@@ -129,33 +129,34 @@ void main() {
 
   group('RebuildTrackingSupport Tests', () {
     test(
-        'Default filtering (exclude_flutter_widgets omitted) only returns project widgets',
-        () async {
-      unawaited(
-        Future.delayed(const Duration(milliseconds: 100), () {
-          (mock.vmService! as FakeVmServiceForRebuilds).emitRebuildEvent({
-            'events': [1, 10, 2, 20, 3, 5, 5, 2, 6, 8, 7, 4],
-          });
-        }),
-      );
+      'Default filtering (exclude_flutter_widgets omitted) only returns project widgets',
+      () async {
+        unawaited(
+          Future.delayed(const Duration(milliseconds: 100), () {
+            (mock.vmService! as FakeVmServiceForRebuilds).emitRebuildEvent({
+              'events': [1, 10, 2, 20, 3, 5, 5, 2, 6, 8, 7, 4],
+            });
+          }),
+        );
 
-      final result = await mock.callTool(
-        CallToolRequest(
-          name: 'rebuild_tracking',
-          arguments: const {'action': 'get_counts', 'duration_seconds': 1},
-        ),
-      );
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: 'rebuild_tracking',
+            arguments: const {'action': 'get_counts', 'duration_seconds': 1},
+          ),
+        );
 
-      expect(result.isError, isNot(isTrue));
-      final text = (result.content.first as TextContent).text;
-      expect(text, contains('AppScreen'));
-      expect(text, contains('MyWidget'));
-      expect(text, isNot(contains('Container')));
-      expect(text, isNot(contains('Scaffold')));
-      expect(text, isNot(contains('Provider')));
-      expect(text, isNot(contains('Offset')));
-      expect(text, contains('Note: Built-in Flutter/SDK widgets excluded.'));
-    });
+        expect(result.isError, isNot(isTrue));
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('AppScreen'));
+        expect(text, contains('MyWidget'));
+        expect(text, isNot(contains('Container')));
+        expect(text, isNot(contains('Scaffold')));
+        expect(text, isNot(contains('Provider')));
+        expect(text, isNot(contains('Offset')));
+        expect(text, contains('Note: Built-in Flutter/SDK widgets excluded.'));
+      },
+    );
 
     test(
       'Explicit exclude_flutter_widgets: true only returns project widgets',
@@ -187,38 +188,39 @@ void main() {
     );
 
     test(
-        'Explicit exclude_flutter_widgets: false returns all widgets including SDK and packages',
-        () async {
-      unawaited(
-        Future.delayed(const Duration(milliseconds: 100), () {
-          (mock.vmService! as FakeVmServiceForRebuilds).emitRebuildEvent({
-            'events': [1, 10, 3, 5, 6, 8, 7, 2],
-          });
-        }),
-      );
+      'Explicit exclude_flutter_widgets: false returns all widgets including SDK and packages',
+      () async {
+        unawaited(
+          Future.delayed(const Duration(milliseconds: 100), () {
+            (mock.vmService! as FakeVmServiceForRebuilds).emitRebuildEvent({
+              'events': [1, 10, 3, 5, 6, 8, 7, 2],
+            });
+          }),
+        );
 
-      final result = await mock.callTool(
-        CallToolRequest(
-          name: 'rebuild_tracking',
-          arguments: const {
-            'action': 'get_counts',
-            'duration_seconds': 1,
-            'exclude_flutter_widgets': false,
-          },
-        ),
-      );
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: 'rebuild_tracking',
+            arguments: const {
+              'action': 'get_counts',
+              'duration_seconds': 1,
+              'exclude_flutter_widgets': false,
+            },
+          ),
+        );
 
-      expect(result.isError, isNot(isTrue));
-      final text = (result.content.first as TextContent).text;
-      expect(text, contains('MyWidget'));
-      expect(text, contains('Container'));
-      expect(text, contains('Provider'));
-      expect(text, contains('Offset'));
-      expect(
-        text,
-        isNot(contains('Note: Built-in Flutter/SDK widgets excluded.')),
-      );
-    });
+        expect(result.isError, isNot(isTrue));
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('MyWidget'));
+        expect(text, contains('Container'));
+        expect(text, contains('Provider'));
+        expect(text, contains('Offset'));
+        expect(
+          text,
+          isNot(contains('Note: Built-in Flutter/SDK widgets excluded.')),
+        );
+      },
+    );
 
     test(
       'All SDK widgets filtered results in graceful empty message',
@@ -249,73 +251,80 @@ void main() {
     );
 
     test(
-        'Response contains total_recorded_widgets and filtered_count in JSON format',
-        () async {
-      mock.responseFormat = 'json';
+      'Response contains total_recorded_widgets and filtered_count in JSON format',
+      () async {
+        mock.responseFormat = 'json';
 
-      unawaited(
-        Future.delayed(const Duration(milliseconds: 100), () {
-          (mock.vmService! as FakeVmServiceForRebuilds).emitRebuildEvent({
-            'events': [1, 10, 3, 5, 6, 2],
-          });
-        }),
-      );
+        unawaited(
+          Future.delayed(const Duration(milliseconds: 100), () {
+            (mock.vmService! as FakeVmServiceForRebuilds).emitRebuildEvent({
+              'events': [1, 10, 3, 5, 6, 2],
+            });
+          }),
+        );
 
-      final result = await mock.callTool(
-        CallToolRequest(
-          name: 'rebuild_tracking',
-          arguments: const {
-            'action': 'get_counts',
-            'duration_seconds': 1,
-            'exclude_flutter_widgets': true,
-          },
-        ),
-      );
+        final result = await mock.callTool(
+          CallToolRequest(
+            name: 'rebuild_tracking',
+            arguments: const {
+              'action': 'get_counts',
+              'duration_seconds': 1,
+              'exclude_flutter_widgets': true,
+            },
+          ),
+        );
 
-      expect(result.isError, isNot(isTrue));
-      final text = (result.content.first as TextContent).text;
-      expect(text, contains('total_recorded_widgets'));
-      expect(text, contains('filtered_count'));
+        expect(result.isError, isNot(isTrue));
+        final text = (result.content.first as TextContent).text;
+        expect(text, contains('total_recorded_widgets'));
+        expect(text, contains('filtered_count'));
 
-      final data = jsonDecode(
-        text.replaceFirst('```json\n', '').replaceFirst('\n```', ''),
-      ) as Map<String, dynamic>;
-      expect(data['total_recorded_widgets'], 3);
-      expect(data['filtered_count'], 1);
-    });
+        final data =
+            jsonDecode(
+                  text.replaceFirst('```json\n', '').replaceFirst('\n```', ''),
+                )
+                as Map<String, dynamic>;
+        expect(data['total_recorded_widgets'], 3);
+        expect(data['filtered_count'], 1);
+      },
+    );
 
     test(
-        'Start/stop flow with exclude_flutter_widgets: true only returns project widgets',
-        () async {
-      // Start tracking
-      final startRes = await mock.callTool(
-        CallToolRequest(
-          name: 'rebuild_tracking',
-          arguments: const {'action': 'start'},
-        ),
-      );
-      expect(startRes.isError, isNot(isTrue));
+      'Start/stop flow with exclude_flutter_widgets: true only returns project widgets',
+      () async {
+        // Start tracking
+        final startRes = await mock.callTool(
+          CallToolRequest(
+            name: 'rebuild_tracking',
+            arguments: const {'action': 'start'},
+          ),
+        );
+        expect(startRes.isError, isNot(isTrue));
 
-      // Emit events
-      (mock.vmService! as FakeVmServiceForRebuilds).emitRebuildEvent({
-        'events': [1, 10, 3, 5],
-      });
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+        // Emit events
+        (mock.vmService! as FakeVmServiceForRebuilds).emitRebuildEvent({
+          'events': [1, 10, 3, 5],
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 100));
 
-      // Stop tracking
-      final stopRes = await mock.callTool(
-        CallToolRequest(
-          name: 'rebuild_tracking',
-          arguments: const {'action': 'stop', 'exclude_flutter_widgets': true},
-        ),
-      );
+        // Stop tracking
+        final stopRes = await mock.callTool(
+          CallToolRequest(
+            name: 'rebuild_tracking',
+            arguments: const {
+              'action': 'stop',
+              'exclude_flutter_widgets': true,
+            },
+          ),
+        );
 
-      expect(stopRes.isError, isNot(isTrue));
-      final text = (stopRes.content.first as TextContent).text;
-      expect(text, contains('Filtered widgets: 1'));
-      expect(text, contains('MyWidget'));
-      expect(text, isNot(contains('Container')));
-    });
+        expect(stopRes.isError, isNot(isTrue));
+        final text = (stopRes.content.first as TextContent).text;
+        expect(text, contains('Filtered widgets: 1'));
+        expect(text, contains('MyWidget'));
+        expect(text, isNot(contains('Container')));
+      },
+    );
 
     test(
       'Start/stop flow with exclude_flutter_widgets: false returns all widgets',
@@ -575,30 +584,31 @@ void main() {
     });
 
     test(
-        'Helper isBuiltInWidget handles relative paths and optimizes cache key representation',
-        () {
-      mock.workspaceRoot = '/Users/user/project';
-      mock.isBuiltInWidgetCache.clear();
+      'Helper isBuiltInWidget handles relative paths and optimizes cache key representation',
+      () {
+        mock.workspaceRoot = '/Users/user/project';
+        mock.isBuiltInWidgetCache.clear();
 
-      // Relative paths should resolve to absolute workspace paths and be treated as local
-      expect(
-        mock.isBuiltInWidget('lib/main.dart:10', projectName: 'my_app'),
-        isFalse,
-      );
-      expect(
-        mock.isBuiltInWidget(
-          'src/widgets/button.dart:42',
-          projectName: 'my_app',
-        ),
-        isFalse,
-      );
+        // Relative paths should resolve to absolute workspace paths and be treated as local
+        expect(
+          mock.isBuiltInWidget('lib/main.dart:10', projectName: 'my_app'),
+          isFalse,
+        );
+        expect(
+          mock.isBuiltInWidget(
+            'src/widgets/button.dart:42',
+            projectName: 'my_app',
+          ),
+          isFalse,
+        );
 
-      // Verify line numbers are stripped from cache keys
-      expect(mock.isBuiltInWidgetCache.containsKey('lib/main.dart'), isTrue);
-      expect(
-        mock.isBuiltInWidgetCache.containsKey('lib/main.dart:10'),
-        isFalse,
-      );
-    });
+        // Verify line numbers are stripped from cache keys
+        expect(mock.isBuiltInWidgetCache.containsKey('lib/main.dart'), isTrue);
+        expect(
+          mock.isBuiltInWidgetCache.containsKey('lib/main.dart:10'),
+          isFalse,
+        );
+      },
+    );
   });
 }

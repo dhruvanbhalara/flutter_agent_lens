@@ -21,7 +21,7 @@ class FakeMemoryStatsProvider implements MemoryStatsProvider {
 
   @override
   Future<({int heapCapacity, int heapUsage, int externalUsage})>
-      getHeapStats() async {
+  getHeapStats() async {
     return (heapUsage: 1000, heapCapacity: 2000, externalUsage: 500);
   }
 

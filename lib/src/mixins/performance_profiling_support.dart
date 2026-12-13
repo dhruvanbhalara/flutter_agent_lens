@@ -27,7 +27,8 @@ base mixin PerformanceProfilingSupport
     registerTool(
       Tool(
         name: McpTool.profiling.name,
-        description: 'Manage CPU & jank profiling. '
+        description:
+            'Manage CPU & jank profiling. '
             'Actions: start (begin session), stop (end and get report), '
             'get_cpu (sample CPU hotspots), diagnose_jank (check frame times).',
         inputSchema: ObjectSchema(
@@ -105,9 +106,9 @@ base mixin PerformanceProfilingSupport
         'get_cpu' => _handleGetCpuProfile(req),
         'diagnose_jank' => _handleDiagnoseJank(req),
         _ => CallToolResult(
-            content: [TextContent(text: 'Unknown profiling action: $action')],
-            isError: true,
-          ),
+          content: [TextContent(text: 'Unknown profiling action: $action')],
+          isError: true,
+        ),
       };
     } on Exception catch (error, stack) {
       return handleToolError(error, stack, 'profiling:$action');
@@ -135,8 +136,9 @@ base mixin PerformanceProfilingSupport
     } catch (_) {}
 
     // 1000000 microseconds per second
-    final double targetMsPerFrame =
-        targetFps != null && targetFps! > 0 ? 1000.0 / targetFps! : 16.6;
+    final double targetMsPerFrame = targetFps != null && targetFps! > 0
+        ? 1000.0 / targetFps!
+        : 16.6;
     final int dynamicFrameBudgetUs = (targetMsPerFrame * 1000).round();
 
     await service.setVMTimelineFlags(const ['Embedder', 'Dart', 'GC', 'API']);
@@ -157,8 +159,9 @@ base mixin PerformanceProfilingSupport
       try {
         await service.setVMTimelineFlags(const []);
       } on Exception catch (e) {
-        stderr
-            .writeln('[mcp:diagnose_jank] Failed to reset timeline flags: $e');
+        stderr.writeln(
+          '[mcp:diagnose_jank] Failed to reset timeline flags: $e',
+        );
       }
     }
 
@@ -183,8 +186,9 @@ base mixin PerformanceProfilingSupport
       }
     }
 
-    final jankPercentage =
-        totalFrames > 0 ? (jankyFrames / totalFrames) * 100 : 0.0;
+    final jankPercentage = totalFrames > 0
+        ? (jankyFrames / totalFrames) * 100
+        : 0.0;
     final mdBuffer = StringBuffer();
 
     writeSamplingWarningIfInterrupted(
@@ -210,8 +214,9 @@ base mixin PerformanceProfilingSupport
       mdBuffer
         ..writeln('| Event | Duration (ms) | Severity |')
         ..writeln('| :--- | :--- | :--- |');
-      final displayedEvents =
-          limit != null ? frameEvents.take(limit) : frameEvents;
+      final displayedEvents = limit != null
+          ? frameEvents.take(limit)
+          : frameEvents;
       for (final f in displayedEvents) {
         final dur = f['duration_ms'] as double;
         final criticalThreshold = targetMsPerFrame * 2;
@@ -236,8 +241,9 @@ base mixin PerformanceProfilingSupport
         'total_frames': totalFrames,
         'janky_frames': jankyFrames,
         'jank_percentage': jankPercentage,
-        'critical_events':
-            limit != null ? frameEvents.take(limit).toList() : frameEvents,
+        'critical_events': limit != null
+            ? frameEvents.take(limit).toList()
+            : frameEvents,
       },
     );
   }
@@ -269,7 +275,8 @@ base mixin PerformanceProfilingSupport
     }
 
     if (!dtdSuccess) {
-      final reloadMethod = registeredMethodsForService['reloadSources'] ??
+      final reloadMethod =
+          registeredMethodsForService['reloadSources'] ??
           registeredMethodsForService['hotReload'];
       if (reloadMethod != null) {
         stderr.writeln(
@@ -291,7 +298,8 @@ base mixin PerformanceProfilingSupport
     return CallToolResult(
       content: [
         TextContent(
-          text: 'Hot reload triggered successfully.\n'
+          text:
+              'Hot reload triggered successfully.\n'
               'UI has been reassembled. Note: Save modified files in your IDE to ensure changes are compiled.',
         ),
       ],
@@ -325,7 +333,8 @@ base mixin PerformanceProfilingSupport
     }
 
     if (!dtdSuccess) {
-      final hotRestartMethod = registeredMethodsForService['hotRestart'] ??
+      final hotRestartMethod =
+          registeredMethodsForService['hotRestart'] ??
           registeredMethodsForService['restart'];
       if (hotRestartMethod != null) {
         stderr.writeln(
@@ -368,7 +377,8 @@ base mixin PerformanceProfilingSupport
     return CallToolResult(
       content: [
         TextContent(
-          text: 'Hot restart triggered successfully.\n'
+          text:
+              'Hot restart triggered successfully.\n'
               'Isolate reference has been updated. Ensure files are saved in your IDE before testing.',
         ),
       ],
@@ -483,7 +493,8 @@ base mixin PerformanceProfilingSupport
       return CallToolResult(
         content: [
           TextContent(
-            text: 'A profiling session is already active. '
+            text:
+                'A profiling session is already active. '
                 'Call the `profiling` tool with action: `stop` first.',
           ),
         ],
@@ -492,9 +503,13 @@ base mixin PerformanceProfilingSupport
     }
 
     await service.clearVMTimeline();
-    await service.setVMTimelineFlags(
-      const ['Embedder', 'Dart', 'GC', 'API', 'Compiler'],
-    );
+    await service.setVMTimelineFlags(const [
+      'Embedder',
+      'Dart',
+      'GC',
+      'API',
+      'Compiler',
+    ]);
 
     var fpsVal = 60.0;
     try {
@@ -514,7 +529,8 @@ base mixin PerformanceProfilingSupport
     return CallToolResult(
       content: [
         TextContent(
-          text: 'Profiling started. Interact with the app now, '
+          text:
+              'Profiling started. Interact with the app now, '
               'then call the `profiling` tool with action: `stop` to get the report.',
         ),
       ],
@@ -530,7 +546,8 @@ base mixin PerformanceProfilingSupport
       return CallToolResult(
         content: [
           TextContent(
-            text: 'No active profiling session. '
+            text:
+                'No active profiling session. '
                 'Call the `profiling` tool with action: `start` first.',
           ),
         ],
@@ -570,8 +587,7 @@ base mixin PerformanceProfilingSupport
         'frame' ||
         'vsync' ||
         'gpurasterizer::draw' ||
-        'rasterizer::dodraw' =>
-          true,
+        'rasterizer::dodraw' => true,
         _
             when n.contains('animator') ||
                 n.contains('beginframe') ||
@@ -643,8 +659,11 @@ base mixin PerformanceProfilingSupport
       });
     });
 
-    cpuHotspots.sort((a, b) => (b['totalDurationMs'] as double)
-        .compareTo(a['totalDurationMs'] as double));
+    cpuHotspots.sort(
+      (a, b) => (b['totalDurationMs'] as double).compareTo(
+        a['totalDurationMs'] as double,
+      ),
+    );
 
     Map<String, dynamic> analyzePhase(String phaseName, List<String> patterns) {
       final phaseDurations = <double>[];
@@ -665,8 +684,9 @@ base mixin PerformanceProfilingSupport
       final max = phaseDurations.isNotEmpty
           ? phaseDurations.reduce((a, b) => a > b ? a : b)
           : 0.0;
-      final avg =
-          phaseDurations.isNotEmpty ? total / phaseDurations.length : 0.0;
+      final avg = phaseDurations.isNotEmpty
+          ? total / phaseDurations.length
+          : 0.0;
       return {
         'totalTimeMs': double.parse(total.toStringAsFixed(2)),
         'avgTimeMs': double.parse(avg.toStringAsFixed(2)),
@@ -689,10 +709,12 @@ base mixin PerformanceProfilingSupport
       'renderflex',
       'renderbox',
     ]);
-    final paintPhase = analyzePhase(
-      'Paint',
-      ['paint', 'flushpaint', 'compositeframe', 'rasterizer'],
-    );
+    final paintPhase = analyzePhase('Paint', [
+      'paint',
+      'flushpaint',
+      'compositeframe',
+      'rasterizer',
+    ]);
 
     final output = [
       'FLUTTER PERFORMANCE ANALYSIS',
@@ -729,10 +751,10 @@ base mixin PerformanceProfilingSupport
         final severityLabel = severity == 'critical'
             ? '[CRITICAL]'
             : severity == 'high'
-                ? '[HIGH]'
-                : severity == 'medium'
-                    ? '[MEDIUM]'
-                    : '[LOW]';
+            ? '[HIGH]'
+            : severity == 'medium'
+            ? '[MEDIUM]'
+            : '[LOW]';
         output.add('$severityLabel ${h['name']}');
         output.add(
           'Total: ${h['totalDurationMs']}ms | Avg: ${h['avgDurationMs']}ms | Max: ${h['maxDurationMs']}ms | Calls: ${h['callCount']}',
