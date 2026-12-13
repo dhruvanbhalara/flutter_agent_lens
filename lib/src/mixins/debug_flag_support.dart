@@ -63,7 +63,7 @@ base mixin DebugFlagSupport on MCPServer, ToolsSupport, VmConnectionSupport {
       'toggle_package_widgets' => _handleTogglePackageWidgets(req),
       'list_extensions' => _handleListExtensions(req),
       'call_extension' => _handleCallExtension(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown debug flag action: $action')],
           isError: true,

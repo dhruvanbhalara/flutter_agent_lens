@@ -338,7 +338,7 @@ base mixin DebuggerSupport on MCPServer, ToolsSupport, VmConnectionSupport {
     return switch (action) {
       'add' => _handleAddBreakpoint(req),
       'remove' => _handleRemoveBreakpoint(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown breakpoint action: $action')],
           isError: true,

@@ -1414,7 +1414,7 @@ base mixin MemoryDebuggingSupport
   Future<CallToolResult> _handleMemory(CallToolRequest req) {
     final action = req.requireArg<String>('action');
     if (action != 'list' && (vmService == null || isolateId == null)) {
-      return Future.value(notConnected());
+      return Future.syncValue(notConnected());
     }
     return switch (action) {
       'get_snapshot' => _handleGetMemorySnapshot(req),
@@ -1430,7 +1430,7 @@ base mixin MemoryDebuggingSupport
       'get_memory_timeline' => _handleGetMemoryTimeline(req),
       'watch_gc_pressure' => _handleWatchGcPressure(req),
       'explain_memory_breakdown' => _handleExplainMemoryBreakdown(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown memory action: $action')],
           isError: true,

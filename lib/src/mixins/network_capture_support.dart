@@ -1040,7 +1040,7 @@ base mixin NetworkCaptureSupport
       'get_profile' => _handleGetNetworkProfile(req),
       'watch' => _handleWatchNetwork(req),
       'get_request_details' => _handleGetHttpRequestDetails(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown network action: $action')],
           isError: true,

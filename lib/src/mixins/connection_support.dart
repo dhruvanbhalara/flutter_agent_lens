@@ -144,7 +144,7 @@ base mixin ConnectionSupport
       'connect' => _handleConnect(req),
       'connect_dtd' => _handleConnectDtd(req),
       'disconnect' => _handleDisconnect(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown action: $action')],
           isError: true,

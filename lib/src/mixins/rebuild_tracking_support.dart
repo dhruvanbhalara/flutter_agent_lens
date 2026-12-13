@@ -592,7 +592,7 @@ base mixin RebuildTrackingSupport
       'start' => _handleStartTrackingRebuilds(req),
       'stop' => _handleStopTrackingRebuilds(req),
       'get_counts' => _handleWidgetRebuildCounts(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [
             TextContent(text: 'Unknown rebuild tracking action: $action'),

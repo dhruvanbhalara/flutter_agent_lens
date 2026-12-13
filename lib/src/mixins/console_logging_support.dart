@@ -243,7 +243,7 @@ base mixin ConsoleLoggingSupport
       'fetch' => _handleFetchConsoleLogs(req),
       'watch' => _handleWatchLogs(req),
       'get_framework_errors' => _handleGetFrameworkErrors(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown console_logs action: $action')],
           isError: true,

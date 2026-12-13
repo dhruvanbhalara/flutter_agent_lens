@@ -70,7 +70,7 @@ base mixin DiagnoseProjectSupport
     return switch (action) {
       'bundle_size' => _handleAnalyzeBundleSize(req),
       'deep_links' => _handleValidateDeepLinks(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown action: $action')],
           isError: true,

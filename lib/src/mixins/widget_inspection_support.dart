@@ -76,7 +76,7 @@ base mixin WidgetInspectionSupport
       'inspect' => _handleInspectLayoutConstraints(req),
       'toggle_selection' => _handleToggleWidgetSelection(req),
       'get_tree' => _handleGetWidgetTree(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown widget action: $action')],
           isError: true,

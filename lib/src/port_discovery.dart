@@ -46,7 +46,7 @@ Future<List<DiscoveredApp>> discoverActiveApps() {
   if (Platform.environment.containsKey('FLUTTER_TEST') ||
       Platform.script.path.contains('/test/') ||
       Platform.script.path.contains('test.dart')) {
-    return Future.value(<DiscoveredApp>[]);
+    return Future.syncValue(<DiscoveredApp>[]);
   }
   return const PortDiscovery().discoverActiveApps();
 }

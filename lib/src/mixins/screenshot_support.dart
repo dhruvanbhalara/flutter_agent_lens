@@ -66,7 +66,7 @@ base mixin ScreenshotSupport on MCPServer, ToolsSupport, VmConnectionSupport {
     return switch (action) {
       'take' => _handleTakeScreenshot(req),
       'capture_baseline' || 'compare' => _handleCompareLayoutScreenshots(req),
-      _ => Future.value(
+      _ => Future.syncValue(
         CallToolResult(
           content: [TextContent(text: 'Unknown screenshot action: $action')],
           isError: true,
