@@ -31,13 +31,23 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
     _vmService = service;
     if (service == null) return;
     _isolateStreamSub = service.onIsolateEvent.listen((event) {
-      if (event.kind == EventKind.kIsolateExit &&
-          _activeIsolateId != null &&
-          event.isolate?.id == _activeIsolateId) {
+      if (event.kind != EventKind.kIsolateExit) return;
+      final exitedId = event.isolate?.id;
+      if (exitedId == null) return;
+      if (_activeIsolateId != null && exitedId == _activeIsolateId) {
         resetActiveIsolate();
         stderr.writeln(
-          '[mcp] Active isolate exited (${event.isolate?.id}); reverted to main isolate.',
+          '[mcp] Active isolate exited ($exitedId); reverted to main isolate.',
         );
+      }
+      if (_mainIsolateId != null && exitedId == _mainIsolateId) {
+        isolateId = null;
+        stderr.writeln(
+          '[mcp] Main isolate exited ($exitedId); cleared main isolate ID.',
+        );
+        if (_vmService != null) {
+          unawaited(refreshIsolateId());
+        }
       }
     });
     unawaited(_listenIsolateStream(service));
@@ -56,6 +66,7 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
   set isolateId(String? id) {
     if (_activeIsolateId == null && id != _mainIsolateId) {
       cachedLibraryId = null;
+      cachedPackageName = null;
     }
     _mainIsolateId = id;
   }
@@ -68,12 +79,14 @@ base mixin VmConnectionSupport on MCPServer, ToolsSupport {
     if (id == _activeIsolateId) return;
     _activeIsolateId = id;
     cachedLibraryId = null;
+    cachedPackageName = null;
   }
 
   /// Resets the active isolate back to default (main isolate).
   void resetActiveIsolate() {
     _activeIsolateId = null;
     cachedLibraryId = null;
+    cachedPackageName = null;
   }
 
   /// The absolute path to the local Flutter project workspace root.

@@ -379,26 +379,82 @@ void main() {
         () {
       mock.isolateId = 'main-isolate';
       mock.cachedLibraryId = 'lib-main';
+      mock.cachedPackageName = 'main_app';
 
       mock.setActiveIsolate('isolate-42');
       expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
 
       mock.cachedLibraryId = 'lib-worker';
+      mock.cachedPackageName = 'worker_pkg';
       mock.setActiveIsolate('isolate-42');
       expect(mock.cachedLibraryId, equals('lib-worker'));
+      expect(mock.cachedPackageName, equals('worker_pkg'));
     });
 
-    test('resetActiveIsolate and set isolateId clear cachedLibraryId', () {
+    test(
+        'resetActiveIsolate and set isolateId clear cachedLibraryId and cachedPackageName',
+        () {
       mock.isolateId = 'main-isolate';
       mock.setActiveIsolate('isolate-42');
       mock.cachedLibraryId = 'lib-worker';
+      mock.cachedPackageName = 'worker_pkg';
 
       mock.resetActiveIsolate();
       expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
 
       mock.cachedLibraryId = 'lib-main';
+      mock.cachedPackageName = 'main_app';
       mock.isolateId = 'main-isolate-2';
       expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
+    });
+
+    test(
+        'kIsolateExit matching mainIsolateId clears isolateId when VM has no isolates',
+        () async {
+      fakeVmService.isolates = [];
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.cachedLibraryId = 'lib-main';
+      mock.cachedPackageName = 'main_app';
+
+      fakeVmService.emitIsolateEvent(
+        Event(
+          kind: EventKind.kIsolateExit,
+          isolate: IsolateRef(id: 'main-isolate', name: 'main'),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(mock.isolateId, isNull);
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
+    });
+
+    test(
+        'kIsolateExit matching mainIsolateId refreshes to new main isolate when available',
+        () async {
+      fakeVmService.isolates = [
+        IsolateRef(id: 'main-isolate-2', name: 'main'),
+      ];
+      mock.vmService = fakeVmService;
+      mock.isolateId = 'main-isolate';
+      mock.cachedLibraryId = 'lib-main';
+      mock.cachedPackageName = 'main_app';
+
+      fakeVmService.emitIsolateEvent(
+        Event(
+          kind: EventKind.kIsolateExit,
+          isolate: IsolateRef(id: 'main-isolate', name: 'main'),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(mock.isolateId, equals('main-isolate-2'));
+      expect(mock.cachedLibraryId, isNull);
+      expect(mock.cachedPackageName, isNull);
     });
 
     test('swapping vmService directly to a non-null instance resets active',
