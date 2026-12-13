@@ -39,12 +39,15 @@ class AgentSkillDefinition {
       );
 
   /// Converts this skill into a native MCP [Resource].
-  Resource toResource() => Resource(
-        uri: 'lens://skills/$name.md',
-        name: name,
-        description: description,
-        mimeType: 'text/markdown',
-      );
+  Resource toResource() => Resource.fromMap({
+        ...(Resource(
+          uri: 'lens://skills/$name.md',
+          name: name,
+          description: description,
+          mimeType: 'text/markdown',
+        ) as Map<String, Object?>),
+        'title': 'Flutter Agent Lens: $title',
+      });
 
   /// Renders the skill markdown body, optionally interpolating passed arguments.
   String render([Map<String, Object?>? args]) {

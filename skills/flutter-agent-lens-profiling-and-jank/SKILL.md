@@ -5,6 +5,8 @@ description: Diagnose Flutter UI frame render jank, detect raster and UI thread 
 
 # Frame Render Jank & CPU Profiling
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to diagnose UI stutter and trace CPU execution bottlenecks.
 
 ## Tools Covered

@@ -5,6 +5,8 @@ description: Toggle Flutter runtime rendering flags like debugPaintSizeEnabled, 
 
 # Debug Flags & Service Extensions
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to toggle visual rendering flags, filter third-party package widgets, and interact with service extensions.
 
 ## Tools Covered

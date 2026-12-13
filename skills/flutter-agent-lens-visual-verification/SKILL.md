@@ -5,6 +5,8 @@ description: Capture Flutter application screen captures, record visual baseline
 
 # Visual Screen Capture & Regression Testing
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to verify UI rendering state and run pixel regression comparisons.
 
 ## Tools Covered

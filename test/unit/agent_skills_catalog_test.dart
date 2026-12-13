@@ -156,6 +156,7 @@ void main() {
         final resource = skill.toResource();
         expect(resource.uri, equals('lens://skills/${skill.name}.md'));
         expect(resource.name, equals(skill.name));
+        expect(resource.title, equals('Flutter Agent Lens: ${skill.title}'));
         expect(resource.description, equals(skill.description));
         expect(resource.mimeType, equals('text/markdown'));
       }

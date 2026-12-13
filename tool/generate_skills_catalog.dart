@@ -34,7 +34,7 @@ void main() {
     }
 
     final frontmatterMatch =
-        RegExp(r'^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$')
+        RegExp(r'^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n([\s\S]*))?$')
             .firstMatch(content);
     if (frontmatterMatch == null) {
       stderr.writeln('Error: Could not parse frontmatter in ${skillFile.path}');
@@ -43,7 +43,7 @@ void main() {
 
     final frontmatterRaw = frontmatterMatch.group(1)!;
     final markdownBody =
-        frontmatterMatch.group(2)!.replaceAll('\r\n', '\n').trim();
+        (frontmatterMatch.group(2) ?? '').replaceAll('\r\n', '\n').trim();
 
     final Object? loaded = loadYaml(frontmatterRaw);
     if (loaded is! YamlMap) {

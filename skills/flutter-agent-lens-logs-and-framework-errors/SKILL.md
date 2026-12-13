@@ -5,6 +5,8 @@ description: Capture structured Flutter framework red-screen errors, inspect err
 
 # Logs & Framework Error Diagnostics
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to inspect Flutter framework exceptions, red-screen crashes, and live console streams.
 
 ## Tools Covered

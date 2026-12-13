@@ -5,6 +5,8 @@ description: Manage breakpoints, inspect paused call stack frames, configure exc
 
 # Interactive Debugging, Breakpoints & Expression Evaluation
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to control application execution, step through code, and evaluate runtime expressions.
 
 ## Tools Covered

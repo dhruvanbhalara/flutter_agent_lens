@@ -5,6 +5,8 @@ description: Inspect Flutter widget trees, examine layout constraints and render
 
 # Widget Inspection, Rebuild Tracking & Navigation
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to inspect Flutter widget hierarchies, identify excessive build calls, and navigate routes.
 
 ## Tools Covered

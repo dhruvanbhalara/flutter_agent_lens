@@ -5,6 +5,8 @@ description: Audit Flutter memory leaks, compare allocation differences across s
 
 # Memory Leak Auditing & Heap Allocation Diffing
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to locate retaining references causing memory leaks in Flutter applications.
 
 ## Tools Covered

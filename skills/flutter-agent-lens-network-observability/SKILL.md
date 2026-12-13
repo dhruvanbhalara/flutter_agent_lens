@@ -5,6 +5,8 @@ description: Capture live Flutter HTTP network traffic, record requests and resp
 
 # HTTP Network Traffic Observability
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to record, profile, and inspect network requests made by running Flutter applications.
 
 ## Tools Covered

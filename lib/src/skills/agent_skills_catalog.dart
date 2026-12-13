@@ -113,6 +113,8 @@ Clean up streams and close connections when debugging ends:
     markdownBody: '''
 # Debug Flags & Service Extensions
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to toggle visual rendering flags, filter third-party package widgets, and interact with service extensions.
 
 ## Tools Covered
@@ -191,6 +193,8 @@ Execute an arbitrary extension RPC registered by Flutter or third-party packages
         'Manage breakpoints, inspect paused call stack frames, configure exception pause modes, evaluate Dart expressions in running isolates, and trigger hot reload or hot restart. Use when setting breakpoints, inspecting paused stack traces, evaluating runtime expressions, or reloading code.',
     markdownBody: '''
 # Interactive Debugging, Breakpoints & Expression Evaluation
+
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
 
 Follow this workflow to control application execution, step through code, and evaluate runtime expressions.
 
@@ -287,6 +291,8 @@ Allows dynamic state inspection, method invocation, and runtime variable verific
     markdownBody: '''
 # Logs & Framework Error Diagnostics
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to inspect Flutter framework exceptions, red-screen crashes, and live console streams.
 
 ## Tools Covered
@@ -344,6 +350,8 @@ Sample live console logs over a duration window while filtering by topic:
         'Audit Flutter memory leaks, compare allocation differences across screens, trace retaining paths holding dead objects, and monitor GC pressure. Use when investigating memory growth, retained controllers/states, or frequent garbage collection.',
     markdownBody: '''
 # Memory Leak Auditing & Heap Allocation Diffing
+
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
 
 Follow this workflow to locate retaining references causing memory leaks in Flutter applications.
 
@@ -458,6 +466,8 @@ Detect excessive GC cycles degrading UI frame rates, trigger manual GC, or inspe
     markdownBody: '''
 # HTTP Network Traffic Observability
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to record, profile, and inspect network requests made by running Flutter applications.
 
 ## Tools Covered
@@ -537,6 +547,8 @@ End the capture session and free internal buffers:
         'Diagnose Flutter UI frame render jank, detect raster and UI thread spikes exceeding the device frame budget, and identify CPU execution hotspots. Use when investigating UI stutter, dropped frames, or slow Dart execution.',
     markdownBody: '''
 # Frame Render Jank & CPU Profiling
+
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
 
 Follow this workflow to diagnose UI stutter and trace CPU execution bottlenecks.
 
@@ -688,6 +700,8 @@ Supported values: `"markdown"` (default, optimized for agent readability) or `"j
     markdownBody: '''
 # Visual Screen Capture & Regression Testing
 
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
+
 Follow this workflow to verify UI rendering state and run pixel regression comparisons.
 
 ## Tools Covered
@@ -744,6 +758,8 @@ Returns:
         'Inspect Flutter widget trees, examine layout constraints and render objects, track rebuild frequencies, inspect Router route stacks, and trigger scroll gestures. Use when debugging widget layout, excessive rebuilds, navigation routes, or scrolling.',
     markdownBody: '''
 # Widget Inspection, Rebuild Tracking & Navigation
+
+> **Prerequisite:** Connect to a running Flutter app first using `discover_apps` or `connection`.
 
 Follow this workflow to inspect Flutter widget hierarchies, identify excessive build calls, and navigate routes.
 
